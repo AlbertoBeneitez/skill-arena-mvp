@@ -1,7 +1,7 @@
 # Manual de operación — Galactic Games
 
 Para el propietario. Explica qué hacer si algo va mal, sin depender de Claude ni de nadie más.
-Actualizado: 15 de noviembre de 2026 (v192). Las tareas que solo puedes hacer tú están, paso a paso, en
+Actualizado: 27 de noviembre de 2026 (copias locales en Windows). Las tareas que solo puedes hacer tú están, paso a paso, en
 `docs/TAREAS_PROPIETARIO.pdf`.
 
 ## Dónde está cada cosa
@@ -12,6 +12,7 @@ Actualizado: 15 de noviembre de 2026 (v192). Las tareas que solo puedes hacer t�
 | App | Vercel, equipo «Skill Arena», proyecto `skill-arena-mvp`. Servidores en Frankfurt | Tú |
 | Base de datos | Neon, proyecto `galactic-games`, Frankfurt. Se abre desde Vercel › Storage › galactic-games › Open in Neon | Tú (a través de Vercel) |
 | Copias de la base | GitHub › Actions › «Copia de la base de datos», cada día, cifradas con tu clave `age`, 30 días | Solo quien tenga tu clave privada |
+| Copias locales | Tu ordenador (`%USERPROFILE%\GalacticGames\Copias`) y tu disco externo marcado: 30 diarias y la primera de cada mes, sin límite. Las trae sola la tarea «Galactic Games - Copias locales» (`ops/windows/`) | Solo quien tenga tu clave privada |
 | Cortafuegos | Vercel › Firewall: dos límites de peticiones (abajo) | Tú |
 
 Ramas: `mobile-test` es tu banco de pruebas; `main` es producción. Cada versión tiene además su rama `vNNN-saturn`,
@@ -30,7 +31,9 @@ Tarda segundos y no toca la base de datos. Después, avisa a Claude para arregla
 **Si pasó hace menos de 6 horas:** Neon › proyecto › Postgres database › **Backup & Restore**. Restaura a un momento
 anterior. El plan gratis guarda solo 6 horas.
 
-**Si es más antiguo:**
+**Si es de los últimos 30 días o más antiguo:** la copia ya está en tu ordenador (`diarias\` o `mensuales\`) y en el
+disco externo, cifrada. Ábrela con tu clave privada y restáurala en una base nueva (órdenes al principio de
+`scripts/db-backup.sh`). Si el ordenador no la tiene:
 1. GitHub › Actions › «Copia de la base de datos» › la ejecución del día que quieras › descarga el archivo
    `galactic-games-db-…`.
 2. Ábrelo con tu clave privada de copias (`galactic-backup-key.txt`) y restáuralo en una base nueva. Las órdenes
@@ -84,6 +87,9 @@ Reglas:
 ## 6. Avisos
 
 - Si falla la copia diaria o la comprobación de salud (cada 3 horas, `/api/health`), GitHub te envía un correo.
+- Si las copias locales no llegan (más de 48 horas sin copia nueva, error de descarga, copia dañada) o llevas más de 7
+  días sin conectar el disco externo, Windows te muestra un aviso. Detalle en `Copias\registro.log`. Instalación y uso:
+  `docs/GUIA_COPIAS_LOCALES_Y_SCALEWAY.pdf`.
 - Si falla una publicación, Vercel te envía un correo.
 - Comprobación manual en cualquier momento: abre `/api/health` en la app. Debe decir `"ok":true` y `"database":"ok"`.
 
