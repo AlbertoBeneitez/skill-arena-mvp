@@ -20,7 +20,7 @@ Juegos**.
 - **Qué mide:** lo ganado o perdido con saldo ficticio en duelos y competiciones, por juego o en total, por periodo y
   separado móvil/ordenador. Empates en el total comparten puesto (1, 1, 3). Las cuentas borradas no aparecen.
 - **Duelos con entrada, ahora en el servidor** (`lib/server/duelMoney.ts`, migración 021): con cuenta, la entrada sale
-  del saldo del servidor al empezar (si no llega, se rechaza) y la casa la guarda a nombre del duelo; al decidirse, el
+  del saldo del servidor al empezar (si no llega, se rechaza) y queda en un bote propio del duelo; al decidirse, el
   ganador cobra el doble, en empate exacto cada uno recupera su entrada y si nadie gana la casa se la queda. Si nadie
   acepta el duelo en 24 h, la entrada vuelve al abrir la app. Contra un jugador sin cuenta, si gana la cuenta la casa
   pone la mitad que falta (solo saldo ficticio). Antes, la entrada de un duelo solo cambiaba el saldo del navegador.
@@ -29,9 +29,11 @@ Juegos**.
   jugó.
 - **Lectura rápida:** tabla `arena_game_results` (una fila por jugador, juego y duelo o competición), escrita en la
   misma transacción que paga; `GET /api/rankings/fictitious`.
-- **Límite conocido:** el bote del duelo lo guarda la cuenta de la casa (marcado con el id del duelo), no una cuenta de
-  bote propia: crearla exige cambiar una restricción de la base de datos, y el migrador automático no aplica cambios
-  así sin el propietario. Para dinero real hará falta esa migración.
+- **Bote propio por duelo** (propietario, 28-nov: «el ledger o la base de datos dedicada a la gestión de las cuentas de
+  los usuarios no tiene que tener mi aprobación»): la migración 021 cambia la restricción de las cuentas del libro para
+  admitir el bote de un duelo. El migrador automático acepta desde ahora cambiar restricciones de las tablas de cuentas
+  y dinero (`arena_accounts`, `arena_ledger_*`, `arena_wallet_*`, `arena_game_results`); sigue sin borrar tablas,
+  columnas ni filas por sí solo, como red de seguridad de los registros de dinero.
 - **En mobile-test:** los duelos guardados en el servidor están apagados (falta `ALLOW_PERSISTED_MATCH_TRAINING=1` en
   Preview), así que allí solo sumarán las competiciones de grupo con entrada.
 - **Pruebas:** `scripts/verify-duel-money.ts` (cobro, pago único, empate, jugador sin cuenta, saldo corto, devolución

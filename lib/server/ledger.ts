@@ -12,6 +12,8 @@ export type Currency = "EUR" | "CC";
 export type LedgerRef =
   | { kind: "player"; accountId: string }
   | { kind: "pot"; competitionId: string }
+  /** v233: the pot of one 1 vs 1 duel (migration 021). */
+  | { kind: "pot"; matchId: string }
   | { kind: "house" | "conversion" | "external" | "studios" };
 export type LedgerKind = "welcome" | "deposit" | "withdraw" | "entry" | "prize" | "refund" | "fee" | "studio_share" | "adjustment" | "reversal";
 export type PostingInput = { ref: LedgerRef; currency: Currency; amountMinor: number };
@@ -23,22 +25,34 @@ export class LedgerError extends Error {
   constructor(readonly code: "UNBALANCED" | "EMPTY" | "INVALID_AMOUNT") { super(code); }
 }
 
+function refKeys(ref: LedgerRef) {
+  return {
+    owner: ref.kind === "player" ? ref.accountId : null,
+    competition: ref.kind === "pot" && "competitionId" in ref ? ref.competitionId : null,
+    match: ref.kind === "pot" && "matchId" in ref ? ref.matchId : null,
+  };
+}
+
 /** Finds or creates the ledger account for `ref` in `currency`. */
 export async function ledgerAccountId(c: Db, ref: LedgerRef, currency: Currency): Promise<number> {
-  const owner = ref.kind === "player" ? ref.accountId : null;
-  const competition = ref.kind === "pot" ? ref.competitionId : null;
-  const find = () => c.query(
-    `SELECT ledger_account_id FROM arena_ledger_accounts
-      WHERE kind = $1 AND currency = $2 AND scope = 'fictitious'
-        AND owner_account_id IS NOT DISTINCT FROM $3::uuid AND competition_id IS NOT DISTINCT FROM $4::uuid`,
-    [ref.kind, currency, owner, competition],
-  );
+  const { owner, competition, match } = refKeys(ref);
+  // A duel's pot (match_id) exists only from migration 021; other accounts keep the earlier query.
+  const find = () => match === null
+    ? c.query(
+      `SELECT ledger_account_id FROM arena_ledger_accounts
+        WHERE kind = $1 AND currency = $2 AND scope = 'fictitious'
+          AND owner_account_id IS NOT DISTINCT FROM $3::uuid AND competition_id IS NOT DISTINCT FROM $4::uuid`,
+      [ref.kind, currency, owner, competition])
+    : c.query(
+      `SELECT ledger_account_id FROM arena_ledger_accounts WHERE kind = 'pot' AND currency = $1 AND scope = 'fictitious' AND match_id = $2`,
+      [currency, match]);
   let { rows } = await find();
   if (!rows[0]) {
-    await c.query(
-      "INSERT INTO arena_ledger_accounts(kind, currency, owner_account_id, competition_id) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING",
-      [ref.kind, currency, owner, competition],
-    );
+    await (match === null
+      ? c.query(
+        "INSERT INTO arena_ledger_accounts(kind, currency, owner_account_id, competition_id) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING",
+        [ref.kind, currency, owner, competition])
+      : c.query("INSERT INTO arena_ledger_accounts(kind, currency, match_id) VALUES ('pot',$1,$2) ON CONFLICT DO NOTHING", [currency, match]));
     ({ rows } = await find());
   }
   return Number(rows[0].ledger_account_id);
@@ -77,14 +91,17 @@ export async function postTransaction(
 }
 
 export async function ledgerBalance(db: Queryable, ref: LedgerRef, currency: Currency): Promise<number> {
-  const owner = ref.kind === "player" ? ref.accountId : null;
-  const competition = ref.kind === "pot" ? ref.competitionId : null;
+  const { owner, competition, match } = refKeys(ref);
   const { rows } = await db.query(
-    `SELECT COALESCE(sum(p.amount_minor), 0) AS balance FROM arena_ledger_accounts a
-       LEFT JOIN arena_ledger_postings p USING (ledger_account_id)
-      WHERE a.kind = $1 AND a.currency = $2 AND a.scope = 'fictitious'
-        AND a.owner_account_id IS NOT DISTINCT FROM $3::uuid AND a.competition_id IS NOT DISTINCT FROM $4::uuid`,
-    [ref.kind, currency, owner, competition],
+    match === null
+      ? `SELECT COALESCE(sum(p.amount_minor), 0) AS balance FROM arena_ledger_accounts a
+           LEFT JOIN arena_ledger_postings p USING (ledger_account_id)
+          WHERE a.kind = $1 AND a.currency = $2 AND a.scope = 'fictitious'
+            AND a.owner_account_id IS NOT DISTINCT FROM $3::uuid AND a.competition_id IS NOT DISTINCT FROM $4::uuid`
+      : `SELECT COALESCE(sum(p.amount_minor), 0) AS balance FROM arena_ledger_accounts a
+           LEFT JOIN arena_ledger_postings p USING (ledger_account_id)
+          WHERE a.kind = 'pot' AND a.currency = $1 AND a.scope = 'fictitious' AND a.match_id = $2`,
+    match === null ? [ref.kind, currency, owner, competition] : [currency, match],
   );
   return Number(rows[0]?.balance ?? 0);
 }

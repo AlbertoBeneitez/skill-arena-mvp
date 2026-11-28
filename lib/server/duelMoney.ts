@@ -2,18 +2,16 @@
  * v233 · Fictitious money of 1 vs 1 duels on the server (owner, 28-nov-2026). Until v232 a duel's entry only changed
  * the balance shown in the browser; now, for a signed-in player, it is a ledger movement:
  *
- *   start      the entry goes from the player to the house, which holds it for this duel (refused when the balance is
- *              short). The duel's pot is what the house holds under the duel's match_id (duelPot);
+ *   start      the entry goes from the player to the duel's own pot account (refused when the balance is short);
  *   resolution the server pays out in the same transaction that decides the duel —
  *              winner: twice the entry (the published rule, `prizeForStake`); exact tie: each payer gets the entry back;
- *              nobody wins (both out): the house keeps it;
+ *              nobody wins (both out): the pot goes to the house;
  *   no rival   a duel that expires (24 h) without a second player gives the entry back.
  *
  * A player without an account still plays with the browser's balance only; when such a player loses to an account, the
  * house adds the missing half of the prize (fictitious money only: real money never pairs anonymous players).
  * Every payout also writes the per-game results that feed the fictitious ranking (gameResults.ts).
  */
-import { randomUUID } from "node:crypto";
 import { ledgerBalance, postTransaction, type PostingInput, type Queryable } from "./ledger";
 import { recordGameResults, type GameResultRow } from "./gameResults";
 import { PublicAttemptError } from "./publicAttemptRepository";
@@ -22,22 +20,14 @@ import type { Platform } from "@/lib/platform";
 const key = (matchId: string) => `duel:${matchId}`;
 const HOUSE = { kind: "house" } as const;
 
-/**
- * What the house holds for this duel: entries in, minus what has been paid out under its id; 0 once the house has kept
- * it (the 'fee' closing marker).
- */
-export async function duelPot(c: Queryable, matchId: string): Promise<number> {
-  const { rows } = await c.query(
-    `SELECT COALESCE(sum(p.amount_minor), 0) AS held FROM arena_ledger_transactions t
-       JOIN arena_ledger_postings p ON p.tx_id = t.tx_id JOIN arena_ledger_accounts a ON a.ledger_account_id = p.ledger_account_id
-      WHERE t.match_id = $1 AND a.kind = 'house' AND a.currency = 'CC' AND a.scope = 'fictitious'
-        AND NOT EXISTS (SELECT 1 FROM arena_ledger_transactions k WHERE k.match_id = $1 AND k.kind = 'fee')`,
-    [matchId],
-  );
-  return Math.max(0, Number(rows[0]?.held ?? 0));
+/** What the duel's pot holds now. */
+export function duelPot(c: Queryable, matchId: string): Promise<number> {
+  return ledgerBalance(c, { kind: "pot", matchId }, "CC");
 }
-const fromPot = (amount: number, to: PostingInput["ref"]): PostingInput[] => [
-  { ref: HOUSE, currency: "CC", amountMinor: -amount },
+/** Moves `amount` out of the duel's pot to `to`; `fromHouse` adds money the pot never received (guest loser). */
+const fromPot = (matchId: string, amount: number, to: PostingInput["ref"], fromHouse = 0): PostingInput[] => [
+  { ref: { kind: "pot", matchId }, currency: "CC", amountMinor: -(amount - fromHouse) },
+  ...(fromHouse > 0 ? [{ ref: HOUSE, currency: "CC" as const, amountMinor: -fromHouse }] : []),
   { ref: to, currency: "CC", amountMinor: amount },
 ];
 
@@ -54,7 +44,7 @@ export async function chargeDuelEntry(
     detail: { gameId: a.gameId, slot: a.slot, stake: a.stakeMinor },
     postings: [
       { ref: { kind: "player", accountId: a.accountId }, currency: "CC", amountMinor: -a.stakeMinor },
-      { ref: HOUSE, currency: "CC", amountMinor: a.stakeMinor },
+      { ref: { kind: "pot", matchId: a.matchId }, currency: "CC", amountMinor: a.stakeMinor },
     ],
   });
 }
@@ -85,7 +75,7 @@ export async function settleDuelMoney(
     for (const p of paid) {
       await postTransaction(c, {
         kind: "refund", accountId: p.accountId, matchId: d.matchId, requestKey: key(d.matchId), detail: { gameId: d.gameId, reason: d.reason },
-        postings: fromPot(p.stake, { kind: "player", accountId: p.accountId }),
+        postings: fromPot(d.matchId, p.stake, { kind: "player", accountId: p.accountId }),
       });
       received.set(p.accountId, p.stake);
     }
@@ -94,16 +84,15 @@ export async function settleDuelMoney(
     const prize = winner.stake * 2;
     await postTransaction(c, {
       kind: "prize", accountId: winner.accountId, matchId: d.matchId, requestKey: key(d.matchId), detail: { gameId: d.gameId, reason: d.reason, fromHouse: Math.max(0, prize - pot) },
-      postings: fromPot(prize, { kind: "player", accountId: winner.accountId }),
+      postings: fromPot(d.matchId, prize, { kind: "player", accountId: winner.accountId }, Math.max(0, prize - pot)),
     });
     received.set(winner.accountId, prize);
   } else {
-    // Nobody wins (both out), or the winner plays without an account: the house keeps what it held. Recorded as a
-    // closing marker (no posting moves: the money is already the house's), so the duel's pot reads 0 afterwards.
-    await c.query(
-      `INSERT INTO arena_ledger_transactions(tx_id, kind, detail, match_id) VALUES ($3, 'fee', $2::jsonb, $1)`,
-      [d.matchId, JSON.stringify({ gameId: d.gameId, reason: d.winner ? "winner-without-account" : d.reason, kept: pot }), randomUUID()],
-    );
+    // Nobody wins (both out), or the winner plays without an account: the pot goes to the house.
+    await postTransaction(c, {
+      kind: "fee", matchId: d.matchId, detail: { gameId: d.gameId, reason: d.winner ? "winner-without-account" : d.reason },
+      postings: fromPot(d.matchId, pot, HOUSE),
+    });
   }
   const rows: GameResultRow[] = paid.map((p) => ({ accountId: p.accountId, gameId: d.gameId, netMinor: (received.get(p.accountId) ?? 0) - p.stake }));
   await recordGameResults(c, "duel", d.matchId, d.platform, rows);
@@ -130,7 +119,7 @@ export async function refundExpiredDuels(c: Queryable, accountId: string) {
     if (pot <= 0) continue;
     await postTransaction(c, {
       kind: "refund", accountId, matchId, requestKey: key(matchId), detail: { reason: "no-rival" },
-      postings: fromPot(pot, { kind: "player", accountId }),
+      postings: fromPot(matchId, pot, { kind: "player", accountId }),
     });
   }
 }

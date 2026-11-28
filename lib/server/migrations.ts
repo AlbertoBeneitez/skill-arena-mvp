@@ -6,7 +6,10 @@
  * - All pending migrations run in one transaction; each is recorded in `arena_schema_migrations` with its SHA-256; an
  *   applied migration whose file changed is refused (published schema is immutable, like published games).
  * - Additive only: SQL that drops tables, columns, constraints or data is refused here — that kind of change needs the
- *   owner (AGENTS.md › Autonomy, destructive migrations).
+ *   owner (AGENTS.md › Autonomy, destructive migrations). One exception (owner, 28-nov-2026: «el ledger o la base de
+ *   datos dedicada a la gestión de las cuentas de los usuarios no tiene que tener mi aprobación»): replacing a
+ *   CONSTRAINT of the accounts and money tables (ACCOUNT_TABLES). Dropping their tables, columns or rows stays refused
+ *   here, as a safety net against losing money records, not as an approval step.
  * - Migrations 001–007 are idempotent, so a database where they were pasted by hand just gets them recorded.
  * A failure is logged and leaves the app running: features that need the new tables stay off until it is fixed.
  */
@@ -14,13 +17,17 @@ import type { Pool } from "pg";
 import { MIGRATIONS, type BundledMigration } from "./migrationsBundle";
 
 const LOCK = 19462816;
+/** The accounts and money tables (accounts, ledger, wallet, per-game results). */
+const ACCOUNT_TABLES = /^(?:arena_accounts|arena_ledger_\w+|arena_wallet_\w+|arena_game_results)$/i;
+const DROP_CONSTRAINT = /\bALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:ONLY\s+)?(\S+)\s+DROP\s+CONSTRAINT\b/gi;
 const DESTRUCTIVE = /\bDROP\s+(TABLE|COLUMN|SCHEMA|DATABASE|VIEW|TYPE|INDEX)\b|\bTRUNCATE\b|\bDELETE\s+FROM\b|\bALTER\s+TABLE\s+\S+\s+DROP\s+(COLUMN|CONSTRAINT)\b/i;
 
 export class MigrationError extends Error {}
 
 export function assertAdditive(m: Pick<BundledMigration, "file" | "sql">) {
   // Function bodies may legitimately contain words like DELETE in comments; only plain SQL is checked.
-  const plain = m.sql.replace(/\$\$[\s\S]*?\$\$/g, "").replace(/--[^\n]*/g, "");
+  const plain = m.sql.replace(/\$\$[\s\S]*?\$\$/g, "").replace(/--[^\n]*/g, "")
+    .replace(DROP_CONSTRAINT, (all, table: string) => (ACCOUNT_TABLES.test(table.replace(/^.*\./, "").replace(/"/g, "")) ? "" : all));
   if (DESTRUCTIVE.test(plain)) throw new MigrationError(`${m.file}: destructive SQL is not applied automatically`);
 }
 

@@ -2,13 +2,23 @@
 -- Additive only.
 --
 -- 1. Duels with an entry now move fictitious money on the server, in the same double-entry ledger as competitions:
---    the entry is held by the house while the duel is open (transactions marked with the duel's match_id, so the duel's
---    pot is what the house holds under that id) and paid out when the server resolves the duel. Until now a duel's
---    entry only changed the balance shown in the player's browser. A dedicated pot account per duel would need the
---    accounts CHECK constraint replaced, which the automatic migrator refuses (owner's decision; needed for real money).
+--    the entry goes from the player to a pot that belongs to the duel (match_id), and the pot is paid out when the
+--    server resolves the duel. Until now a duel's entry only changed the balance shown in the player's browser.
+--    The accounts CHECK is replaced to admit that pot (owner, 28-nov-2026: changes to the ledger need no approval).
 -- 2. arena_game_results: one row per player, game and decided duel or competition, with what that player won or lost
 --    in it (net, in cents). Written by the server in the same transaction that pays out; it is the read model of the
 --    per-game ranking, so the ranking never has to re-read every posting.
+ALTER TABLE arena_ledger_accounts ADD COLUMN IF NOT EXISTS match_id text;
+ALTER TABLE arena_ledger_accounts DROP CONSTRAINT IF EXISTS arena_ledger_accounts_check;
+ALTER TABLE arena_ledger_accounts ADD CONSTRAINT arena_ledger_accounts_check CHECK (
+     (kind = 'player' AND owner_account_id IS NOT NULL AND competition_id IS NULL AND match_id IS NULL)
+  OR (kind = 'pot' AND owner_account_id IS NULL
+      AND ((competition_id IS NOT NULL AND match_id IS NULL) OR (competition_id IS NULL AND match_id IS NOT NULL)))
+  OR (kind NOT IN ('player', 'pot') AND owner_account_id IS NULL AND competition_id IS NULL AND match_id IS NULL)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS arena_ledger_match_pot_once ON arena_ledger_accounts(match_id, currency, scope)
+  WHERE kind = 'pot' AND match_id IS NOT NULL;
+
 ALTER TABLE arena_ledger_transactions ADD COLUMN IF NOT EXISTS match_id text;
 CREATE INDEX IF NOT EXISTS arena_ledger_tx_match ON arena_ledger_transactions(match_id, kind) WHERE match_id IS NOT NULL;
 

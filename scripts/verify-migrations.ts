@@ -15,6 +15,10 @@ for (const m of MIGRATIONS) assertAdditive(m);
 for (const bad of ["DROP TABLE arena_accounts;", "ALTER TABLE x DROP COLUMN y;", "TRUNCATE arena_matches;", "DELETE FROM arena_accounts;", "alter table x drop constraint y;"])
   assert.throws(() => assertAdditive({ file: "x.sql", sql: bad }), MigrationError, bad);
 assertAdditive({ file: "ok.sql", sql: "ALTER TABLE x ALTER COLUMN y DROP NOT NULL; DROP TRIGGER IF EXISTS t ON x;" });
+// v233 (owner, 28-nov): the accounts and money tables may have a constraint replaced; never dropped data.
+assertAdditive({ file: "ok.sql", sql: "ALTER TABLE arena_ledger_accounts DROP CONSTRAINT IF EXISTS c; ALTER TABLE arena_accounts DROP CONSTRAINT d;" });
+for (const bad of ["ALTER TABLE arena_ledger_accounts DROP COLUMN x;", "DELETE FROM arena_ledger_postings;", "ALTER TABLE arena_matches DROP CONSTRAINT c;"])
+  assert.throws(() => assertAdditive({ file: "x.sql", sql: bad }), MigrationError, bad);
 
 const connectionString = process.env.TEST_DATABASE_URL;
 assert.ok(connectionString);

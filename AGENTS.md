@@ -126,6 +126,13 @@ gambling; when chance does not decide the result it is not. Every mode where pla
 Whether and when to consult the DGOJ is the owner's decision (27-nov-2026: not for now). Do not propose it again
 unless he brings it up.
 
+## Accounts and money database (owner, 28 November 2026)
+"el ledger o la base de datos dedicada a la gestión de las cuentas de los usuarios no tiene que tener mi aprobación."
+Schema changes to the accounts and money tables (`arena_accounts`, `arena_ledger_*`, `arena_wallet_*`,
+`arena_game_results`) are not "destructive migrations" for the Autonomy list: proceed without asking. The automatic
+migrator (`lib/server/migrations.ts`) accepts replacing their constraints; it still never drops their tables, columns
+or rows by itself (safety net for money records). Real-money activation still stops for the owner.
+
 ## Versioning
 Published competitive behavior is immutable.
 
