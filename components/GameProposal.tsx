@@ -10,6 +10,7 @@ import { t, useI18n, type MessageKey } from "@/lib/i18n";
 import { PROPOSAL_CONSENT_VERSION, STUDIO_TERMS_VERSION, checkSubmission, type SubmissionField } from "@/lib/studioProposal";
 import { PACKAGE_LIMITS, type Manifest, type Report } from "@/lib/studio/package";
 import StudioPreview from "./StudioPreview";
+import UiIcon from "./UiIcon";
 
 type InfoId = "kit" | "file" | "send";
 /** v174: the «i» beside a step; it opens that step's explanation just below it. */
@@ -110,8 +111,8 @@ export default function GameProposal({ onClose }: { onClose: () => void }) {
   return (
     <div className="studioSheet" role="dialog" aria-modal="true" aria-labelledby="studio-title">
       <header className="studioHead">
+        <button type="button" className="studioBack" onClick={onClose}><UiIcon name="back" size={18} mirrorRtl /><span>{t("common.back")}</span></button>
         <h2 id="studio-title">{t("studio.title")}</h2>
-        <button type="button" className="studioClose" onClick={onClose} aria-label={t("studio.close")}>✕</button>
       </header>
       {inbox && (
         <div className="studioTabs" role="tablist">

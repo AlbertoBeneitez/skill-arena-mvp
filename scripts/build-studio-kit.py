@@ -8,7 +8,8 @@ import os, zipfile
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SRC = os.path.join(ROOT, "studio-kit")
 OUT = os.path.join(ROOT, "public", "studio", "galactic-games-kit.zip")
-FILES = ["README.md", "galactic.json", "cover.webp", "package.json", "tsconfig.json",
+FILES = ["README.md", "AGENTS.md", "CLAUDE.md", "guides/1-game-design.md", "guides/2-look-and-feel.md",
+         "guides/3-controls.md", "guides/4-fair-play.md", "guides/5-checklist.md", "galactic.json", "cover.webp", "package.json", "tsconfig.json",
          "src/core.ts", "src/game.ts", "kit/core.ts", "kit/seeded.ts", "kit/view.ts",
          "tools/check.ts", "tools/preview.ts", "tools/zip.mjs", "preview/index.html"]
 os.makedirs(os.path.dirname(OUT), exist_ok=True)

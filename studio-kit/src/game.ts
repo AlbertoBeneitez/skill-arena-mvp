@@ -12,7 +12,7 @@ export const view: GameView<PulseState> = {
     ctx.fillStyle = "#151a26";
     ctx.fillRect(BAR.x, BAR.y, BAR.w, BAR.h);
     const wx = BAR.x + ((s.target - s.half) / 1000) * BAR.w, ww = ((2 * s.half) / 1000) * BAR.w;
-    ctx.fillStyle = s.pause > 0 ? "#2a3040" : "#d2df3a";
+    ctx.fillStyle = s.pause > 0 ? "#2a3040" : "#8fe2d8";
     ctx.fillRect(wx, BAR.y, ww, BAR.h);
     // The marker.
     const mx = BAR.x + (s.pos / 1000) * BAR.w;
@@ -20,7 +20,7 @@ export const view: GameView<PulseState> = {
     ctx.fillRect(mx - 2, BAR.y - 12, 4, BAR.h + 24);
     // Last round's points.
     if (s.lastHit >= 0 && s.pause > 0) {
-      ctx.fillStyle = s.lastHit > 0 ? "#d2df3a" : "#ff8a80";
+      ctx.fillStyle = s.lastHit > 0 ? "#8fe2d8" : "#ff8a80";
       ctx.font = "700 32px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(s.lastHit > 0 ? `+${s.lastHit}` : "0", vp.width / 2, BAR.y - 40);

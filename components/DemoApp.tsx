@@ -410,6 +410,12 @@ export default function DemoApp() {
   /** v158: the first tap on "Enviar juego" shows a one-off welcome box before the submission form. */
   /** v171: «Enviar juego» opens a short screen (earn money) and then the steps, before the submission form. */
   const [studioWelcome, setStudioWelcome] = useState(false);
+  /** v233: bumped by the logo to put the current tab back at its start (remounts its content). */
+  const [tabStart, setTabStart] = useState(0);
+  const lastTabRef = useRef<Screen>("home");
+  const studioOpenRef = useRef(false);
+  studioOpenRef.current = studioWelcome || proposing;
+  if (screen === "home" || screen === "group" || screen === "profile") lastTabRef.current = screen;
   /** v171: the balance chip opens a wallet panel to add or withdraw money. */
   const [walletOpen, setWalletOpen] = useState(false);
   useEffect(() => { setWalletOpen(false); }, [screen]);
@@ -792,6 +798,12 @@ export default function DemoApp() {
     window.history.replaceState({ skillArenaScreen: screen, avatarSection }, "", `#${screen}`);
 
     const onPopState = (event: PopStateEvent) => {
+      // v233: going back from «Enviar juego» only closes it.
+      if (studioOpenRef.current) {
+        setStudioWelcome(false);
+        setProposing(false);
+        return;
+      }
       if (screen === "game" && (activeGame || countdown !== null)) {
         window.history.pushState({ skillArenaScreen: "game" }, "", "#game");
         return;
@@ -814,6 +826,18 @@ export default function DemoApp() {
     return () => window.removeEventListener("popstate", onPopState);
   }, [isLoaded, onboarded, screen, activeGame, countdown, avatarSection]);
 
+
+  // v233: the header's height as a CSS variable, so layers such as «Enviar juego» start right under it and leave the
+  // GALACTIC GAMES mark reachable.
+  useEffect(() => {
+    const head = document.querySelector<HTMLElement>(".appHeader");
+    if (!head || typeof ResizeObserver === "undefined") return;
+    const set = () => document.documentElement.style.setProperty("--gx-head-h", `${Math.round(head.getBoundingClientRect().height)}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(head);
+    return () => ro.disconnect();
+  }, [screen]);
 
   // A new screen starts at the top; coming back from a game restores where the
   // catalogue (or group page) was, so the player does not lose their place.
@@ -871,6 +895,8 @@ export default function DemoApp() {
   }, [screen, countdown]);
 
   function navigate(next: Screen, replace = false) {
+    setStudioWelcome(false); // v233: «Enviar juego» belongs to the tab it was opened from
+    setProposing(false);
     // Keep historical ranking navigation compatible, inside Avatar.
     const target = next === "ranking" ? "profile" : next;
     const section = next === "ranking" ? "ranking" : "profile";
@@ -941,8 +967,35 @@ export default function DemoApp() {
       .join(" ");
   }, [earnings]);
 
+  /**
+   * v233 · «Enviar juego» is a layer over the current tab with its own history entry, so the phone's back gesture (and
+   * the browser's back button) closes it and leaves the player where they were (owner, 28-nov-2026).
+   */
   function openStudio() {
     setStudioWelcome(true);
+    window.history.pushState({ skillArenaScreen: screen, avatarSection, overlay: "studio" }, "", `#${screen}`);
+  }
+  function closeStudio() {
+    if (window.history.state?.overlay === "studio") window.history.back(); // the popstate below closes it
+    else { setStudioWelcome(false); setProposing(false); }
+  }
+
+  /**
+   * v233 · The GALACTIC GAMES mark at the top left takes the player to the start of the tab they are in (Juegos,
+   * Grupos or the avatar tab), closing whatever is open over it; from a screen outside the tabs (Ajustes), to the start
+   * of the last tab (owner, 28-nov-2026).
+   */
+  function goToTabStart() {
+    const tab: Screen = screen === "home" || screen === "group" || screen === "profile" ? screen : lastTabRef.current;
+    setStudioWelcome(false);
+    setProposing(false);
+    setWalletOpen(false);
+    setDoc(null);
+    if (tab === "profile") setAvatarSection("profile");
+    setTabStart((n) => n + 1);
+    if (window.history.state?.overlay) window.history.replaceState({ skillArenaScreen: tab, avatarSection: "profile" }, "", `#${tab}`);
+    if (tab !== screen) navigate(tab);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   /**
@@ -1934,7 +1987,7 @@ export default function DemoApp() {
       {screen !== "game" && <OrbitalScene variant="catalog" />}
       {screen !== "game" && (
         <header className="appHeader">
-          <button className="logoButton" onClick={() => navigate("home")}><span>{PRODUCT_NAME}</span></button>
+          <button className="logoButton" onClick={goToTabStart}><span>{PRODUCT_NAME}</span></button>
           <div className="appHeaderActions">
             <SoundMenu variant="header" musicOn={musicOn} onToggleSound={toggleSound} />
             <button className={`netToggle gxIconBtn gxHeadBtn ${offline ? "off" : "on"}`} type="button" aria-pressed={!offline}
@@ -1965,18 +2018,18 @@ export default function DemoApp() {
 
 
             {matchStartError && <p role="status">{matchStartError}</p>}
-            {studioWelcome && <StudioWelcome onClose={() => setStudioWelcome(false)} onSend={() => { setStudioWelcome(false); setProposing(true); }} />}
-            {proposing && <GameProposal onClose={() => setProposing(false)} />}
+            {studioWelcome && <StudioWelcome onClose={closeStudio} onSend={() => { setStudioWelcome(false); setProposing(true); }} />}
+            {proposing && <GameProposal onClose={closeStudio} />}
             <CatalogBrowser offline={offline} pendingGames={pendingGames} serverOnly={serverMode === true} modes={serverMode ? liveModes : undefined} stake={selectedStake as Stake} balance={balance} nextTurn={nextTurn} startingGameId={startingGameId} ghostEnabled={ghostEnabled} onToggleGhost={()=>setGhostEnabled(value=>!value)} onPlay={(g) => void startMatch(g)} leagues={serverMode ? undefined : leagues} favorites={favoriteGames} />
           </section>
         )}
 
         {screen === "group" && matchStartError && <p role="status">{matchStartError}</p>}
         {screen === "group" && !offline && typeof serverAccount === "object" && serverAccount && (
-          <ServerGroups accountId={serverAccount.id} playerName={playerName} avatarSrc={avatarSrc} balance={balance} onBalanceChanged={() => void loadServerAccount(false, playerName)} />
+          <ServerGroups key={`groups-${tabStart}`} accountId={serverAccount.id} playerName={playerName} avatarSrc={avatarSrc} balance={balance} onBalanceChanged={() => void loadServerAccount(false, playerName)} />
         )}
         {screen === "group" && (offline || !(typeof serverAccount === "object" && serverAccount)) && (
-          <GroupHub
+          <GroupHub key={`hub-${tabStart}`}
             joinError={groupJoinError}
             group={group}
             balance={balance}
@@ -2224,13 +2277,13 @@ export default function DemoApp() {
 
       {screen !== "game" && screen !== "legal" && screen !== "settings" && (
         <nav className="bottomNav bottomNavThree gxTabBar" aria-label={t("nav.main")}>
-          <button className={screen === "home" ? "active" : ""} aria-current={screen === "home" ? "page" : undefined} onClick={() => navigate("home")}>
+          <button className={screen === "home" ? "active" : ""} aria-current={screen === "home" ? "page" : undefined} onClick={() => (screen === "home" ? goToTabStart() : navigate("home"))}>
             <span className="gxTabGlyph"><UiIcon name="games" size={24} /></span><em className="gxTabLabel">{t("nav.games")}</em>
           </button>
-          <button className={screen === "group" ? "active" : ""} aria-current={screen === "group" ? "page" : undefined} onClick={() => navigate("group")}>
+          <button className={screen === "group" ? "active" : ""} aria-current={screen === "group" ? "page" : undefined} onClick={() => (screen === "group" ? goToTabStart() : navigate("group"))}>
             <span className="gxTabGlyph"><UiIcon name="group" size={24} /></span><em className="gxTabLabel">{t("nav.group")}</em>
           </button>
-          <button className={screen === "profile" ? "active" : ""} aria-current={screen === "profile" ? "page" : undefined} onClick={() => navigate("profile")}>
+          <button className={screen === "profile" ? "active" : ""} aria-current={screen === "profile" ? "page" : undefined} onClick={() => (screen === "profile" ? goToTabStart() : navigate("profile"))}>
             <span className="gxTabGlyph gxTabAvatar"><img src={smallAvatar(avatarSrc)} alt="" />{notices.unread > 0 && <i className="gxNoticeDot gxNoticeDotTab" aria-label={t("notice.bellUnread", { n: notices.unread })}>{notices.unread > 9 ? "9+" : notices.unread}</i>}</span><em className="gxTabLabel navName">{playerName || t("nav.avatar")}</em>
           </button>
         </nav>

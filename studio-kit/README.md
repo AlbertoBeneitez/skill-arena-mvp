@@ -8,6 +8,12 @@ every game in the catalogue. When the test is finished, you get a notification.
 This folder is a complete, valid package (the example game «Pulse»): `npm install`, `npm run check`, `npm run zip`
 and send `pulse.zip` to see the whole process.
 
+## Guides: make it a Galactic Games game
+
+Start with [AGENTS.md](AGENTS.md) (also read automatically by AI coding assistants), then the five short guides in
+`guides/`: game design, look and feel, controls, fair play and the checklist before you send. They are the principles
+every game in the catalogue follows.
+
 ## What goes in the .zip (max 4 MB)
 
 | File | What it is |
