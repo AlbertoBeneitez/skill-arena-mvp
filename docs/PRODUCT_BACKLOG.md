@@ -1513,3 +1513,6 @@ Detalle: [releases/v125-saturn.md](releases/v125-saturn.md).
 - [x] Bote propio por duelo (migración 021; el propietario no exige aprobación para el libro y las cuentas).
 - [ ] Movimientos de duelos en la lista de la Cartera (hoy solo ingresos y retiradas).
 - [ ] `ALLOW_PERSISTED_MATCH_TRAINING=1` en Preview si el propietario quiere duelos guardados en mobile-test.
+- [x] Volver desde «Enviar juego» (historial y botón) y logo al inicio de la pestaña.
+- [x] Botón «Enviar juego» retro en menta (opción D).
+- [x] Guías `.md` y `AGENTS.md` en el kit de estudios.

@@ -39,3 +39,20 @@ Juegos**.
 - **Pruebas:** `scripts/verify-duel-money.ts` (cobro, pago único, empate, jugador sin cuenta, saldo corto, devolución
   sin rival, duelo gratis, ranking por juego/periodo/plataforma, borrado de cuenta) y el reparto por juegos en
   `scripts/verify-groups.ts`. Bots locales: `SIM_STAKE` y `SIM_ENTRY` en `pnpm sim`.
+
+## Navegación, botón «Enviar juego» y guías del kit (propietario, 28-nov-2026)
+
+- **Volver desde «Enviar juego»:** tiene su propia entrada en el historial, así que el gesto de atrás del móvil, el
+  botón atrás del navegador y el nuevo «Volver» arriba a la izquierda lo cierran y dejan al jugador donde estaba. Se
+  abre bajo la cabecera, con la barra de pestañas encima.
+- **GALACTIC GAMES (arriba a la izquierda):** lleva al inicio de la pestaña en la que estás (Juegos, Grupos o la del
+  avatar, que vuelve a Perfil) y cierra lo que haya abierto encima. Tocar la pestaña en la que ya estás hace lo mismo.
+  Desde Ajustes, al inicio de la última pestaña.
+- **Corregido:** el fundido de v232 dejaba aplicada la animación y atrapaba las capas fijas («Enviar juego», diálogos)
+  bajo la cabecera y la barra de pestañas; por eso no se veía cómo salir.
+- **Botón «Enviar juego» (opción D del propietario):** la forma del diseño «Retro suave» —cuerpo oscuro, borde y
+  sombra dura de tecla de recreativa que baja al pulsar— en el menta de la app; sin dorado. El ENVIAR del formulario,
+  también en menta.
+- **Kit para estudios:** `AGENTS.md` (y `CLAUDE.md`, que lo leen los asistentes de IA) y cinco guías en `guides/`:
+  diseño de juego, aspecto, controles, juego limpio (determinismo, semilla, puntuación y empates) y lista de
+  comprobación. El README las enlaza; el juego de ejemplo usa el menta. Escritas en inglés, como el resto del kit.
