@@ -50,7 +50,7 @@ export async function ledgerAccountId(c: Db, ref: LedgerRef, currency: Currency)
  */
 export async function postTransaction(
   c: Db,
-  tx: { kind: LedgerKind; accountId?: string | null; competitionId?: string | null; requestKey?: string | null; detail?: Record<string, unknown>; postings: readonly PostingInput[] },
+  tx: { kind: LedgerKind; accountId?: string | null; competitionId?: string | null; matchId?: string | null; requestKey?: string | null; detail?: Record<string, unknown>; postings: readonly PostingInput[] },
 ): Promise<string | null> {
   if (!tx.postings.length) throw new LedgerError("EMPTY");
   const totals: Record<string, number> = {};
@@ -61,9 +61,12 @@ export async function postTransaction(
   if (Object.values(totals).some((v) => v !== 0)) throw new LedgerError("UNBALANCED");
   const id = randomUUID();
   const inserted = await c.query(
-    `INSERT INTO arena_ledger_transactions(tx_id, kind, account_id, competition_id, request_key, detail)
-     VALUES ($1,$2,$3,$4,$5,$6::jsonb) ON CONFLICT DO NOTHING RETURNING tx_id`,
-    [id, tx.kind, tx.accountId ?? null, tx.competitionId ?? null, tx.requestKey ?? null, JSON.stringify(tx.detail ?? {})],
+    tx.matchId
+      ? `INSERT INTO arena_ledger_transactions(tx_id, kind, account_id, competition_id, request_key, detail, match_id)
+         VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7) ON CONFLICT DO NOTHING RETURNING tx_id`
+      : `INSERT INTO arena_ledger_transactions(tx_id, kind, account_id, competition_id, request_key, detail)
+         VALUES ($1,$2,$3,$4,$5,$6::jsonb) ON CONFLICT DO NOTHING RETURNING tx_id`,
+    [id, tx.kind, tx.accountId ?? null, tx.competitionId ?? null, tx.requestKey ?? null, JSON.stringify(tx.detail ?? {}), ...(tx.matchId ? [tx.matchId] : [])],
   );
   if (!inserted.rows[0]) return null;
   for (const p of tx.postings) {

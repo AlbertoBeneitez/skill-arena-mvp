@@ -1,91 +1,21 @@
 "use client";
-import { useId, useMemo, useState } from "react";
-import { GAMES, POPULAR_COUNT, bestScoreKey, compareScores, type GameMeta } from "@/lib/games";
+import { useId, useState } from "react";
+import { GAMES, POPULAR_COUNT, type GameMeta } from "@/lib/games";
 import { formatNumber, t, useI18n, type MessageKey } from "@/lib/i18n";
 import { gameName } from "@/lib/i18n/games";
-import { createRng } from "@/lib/deterministic/seeded";
-import { emptyLeague, leagueRival, LEAGUE_COLORS, LEAGUE_ICONS, type LeagueRecord, type LeagueState, type LeagueTier } from "@/lib/leagues";
 import GlobalRanking from "./GlobalRanking";
 import GamesIncomeRanking from "./GamesIncomeRanking";
+import FictitiousRanking from "./FictitiousRanking";
 import { DEFAULT_RANKING_PERIOD, RANKING_PERIODS, type RankingPeriod } from "@/lib/rankingPeriod";
-import { portraitSrc } from "@/lib/avatars";
 import UiIcon from "./UiIcon";
-import { SAMPLE_RANKING_NAMES } from "@/lib/demo/sampleNames";
 import type { Platform } from "@/lib/platform";
 import rp from "./RankingPicker.module.css";
-
-type Row = { id: string; name: string; avatar: string; score: number; tier: LeagueTier; you?: boolean };
-
-const NAMES = SAMPLE_RANKING_NAMES;
-
-/** Sample leaderboard per game (datos de ejemplo): deterministic, spread over the five league tiers. */
-function sampleRows(game: GameMeta, platform: Platform, period: RankingPeriod): Row[] {
-  // v179: each platform has its own leaderboard (mobile keeps its earlier sample exactly). v189: and each period.
-  const base0 = platform === "mobile" ? `game-ranking:${game.id}` : `game-ranking:${platform}:${game.id}`;
-  const rng = createRng(period === "all" ? base0 : `${base0}:${period}`);
-  return NAMES.map((name, i) => {
-    const tier = (4 - Math.min(4, Math.floor(i / 6))) as LeagueTier;
-    const record: LeagueRecord = { ...emptyLeague(), tier, series: i, results: [] };
-    const base = leagueRival(game, record).target;
-    const spread = (1.12 - (i % 6) * 0.035) * (0.97 + rng.nextInt(7) / 100);
-    // Time-scored games: a stronger player has a SMALLER time.
-    const score = Math.round(game.resultMetric === "reaction-time-ms" ? base / spread : base * spread);
-    return { id: `sample-${i}`, name, avatar: portraitSrc(1 + ((i * 7) % 16), "-s"), score, tier };
-  }).sort((a, b) => compareScores(game)(a.score, b.score));
-}
 
 export function scoreText(game: GameMeta, score: number) {
   if (game.resultMetric === "fictitious-balance") return t("common.chips", { n: formatNumber(score / 100) });
   if (game.resultMetric === "reaction-time-ms") return t("common.ms", { n: formatNumber(score) });
   if (game.resultMetric === "orbs-eliminated") return t("common.orbs", { n: formatNumber(score) });
   return formatNumber(score);
-}
-
-export function GameRanking({ game, best, league, playerName, avatarSrc, platform = "mobile", period = "all" }: { game: GameMeta; best?: number; league: LeagueRecord; playerName: string; avatarSrc: string; platform?: Platform; period?: RankingPeriod }) {
-  useI18n();
-  const rows = useMemo(() => {
-    const list = sampleRows(game, platform, period);
-    if (best !== undefined) list.push({ id: "you", name: playerName || t("common.you"), avatar: avatarSrc, score: best, tier: league.tier, you: true });
-    return list.sort((a, b) => compareScores(game)(a.score, b.score) || (a.you ? -1 : 1));
-  }, [game, best, league.tier, playerName, avatarSrc, platform, period]);
-  const yourPosition = rows.findIndex((r) => r.you) + 1;
-  return (
-    <section className="gameRanking" aria-label={t("ranking.gameOf", { game: gameName(game) })}>
-      <div className="gameRankingYou" style={{ ["--tier" as string]: LEAGUE_COLORS[league.tier] }}>
-        <img src={avatarSrc} alt="" width={44} height={44} />
-        <span>
-          <b>{playerName || t("common.you")}</b>
-          <small>{LEAGUE_ICONS[league.tier]} {t("league.leagueOf", { tier: t(`league.tier${league.tier}` as MessageKey) })}</small>
-        </span>
-        <strong>
-          {best !== undefined && <>{scoreText(game, best)}<small>{t("ranking.bestScore")} · #{yourPosition}</small></>}
-        </strong>
-      </div>
-      <div className="rankingTableWrap">
-        <table className="rankingTable gameRankingTable">
-          <caption>{t("ranking.gameOf", { game: gameName(game) })}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{t("ranking.position")}</th>
-              <th scope="col">{t("ranking.player")}</th>
-              <th scope="col">{t("ranking.league")}</th>
-              <th scope="col">{t("ranking.bestScore")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r, i) => (
-              <tr key={r.id} className={r.you ? "you" : undefined}>
-                <td>#{i + 1}</td>
-                <td><span className="rankingPlayer"><img className="gameRankingAvatar" src={r.avatar} alt="" width={28} height={28} loading="lazy" /><span title={r.name}>{r.name}</span></span></td>
-                <td><span className="gameRankingTier" style={{ ["--tier" as string]: LEAGUE_COLORS[r.tier] }} title={t(`league.tier${r.tier}` as MessageKey)}>{LEAGUE_ICONS[r.tier]}</span></td>
-                <td className="gameRankingScore">{scoreText(game, r.score)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  );
 }
 
 const fold = (v: string) => v.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -151,22 +81,27 @@ function RankingPicker({ value, onChange }: { value: string; onChange(id: string
 }
 
 /**
- * Ranking screen. v188: two kinds — «Jugadores» (the global net-profit ranking by default, or one game's leaderboard,
- * through one picker) and «Juegos» (income generated by each game, GamesIncomeRanking).
+ * Ranking screen. v233 (owner, 28-nov-2026): three kinds —
+ *   «Dinero real»: the net-profit ranking of real money (global or per game); empty until real money exists;
+ *   «Saldo ficticio»: what each player has won or lost with the fictitious balance in duels and competitions, per game
+ *   or for all games (FictitiousRanking, computed by the server) — the one with data today, so it opens first;
+ *   «Juegos»: income generated by each game (GamesIncomeRanking).
+ * Every kind reads over one week, one month, six months, one year or all time (v189), and phones and computers rank
+ * apart (v179). The sample leaderboard of best scores per game (datos de ejemplo) is gone.
  */
-export default function RankingHub({ bestScores, leagues, playerName, avatarSrc, showLeagues, platform = "mobile" }: { bestScores: Record<string, number>; leagues: LeagueState; playerName: string; avatarSrc: string; showLeagues: boolean; platform?: Platform }) {
+export default function RankingHub({ platform = "mobile" }: { platform?: Platform }) {
   useI18n();
-  const [kind, setKind] = useState<"players" | "games">("players");
+  const [kind, setKind] = useState<"real" | "fictitious" | "games">("fictitious");
   const [period, setPeriod] = useState<RankingPeriod>(DEFAULT_RANKING_PERIOD);
   const [view, setView] = useState<string>("global");
   const game = GAMES.find((g) => g.id === view);
   return (
     <div className="rankingHub">
-      <div className="rankingKinds" role="group" aria-label={t("ranking.title")}>
-        <button type="button" aria-pressed={kind === "players"} onClick={() => setKind("players")}>{t("ranking.tabPlayers")}</button>
+      <div className="rankingKinds rankingKinds3" role="group" aria-label={t("ranking.title")}>
+        <button type="button" aria-pressed={kind === "real"} onClick={() => setKind("real")}>{t("ranking.kindReal")}</button>
+        <button type="button" aria-pressed={kind === "fictitious"} onClick={() => setKind("fictitious")}>{t("ranking.kindFictitious")}</button>
         <button type="button" aria-pressed={kind === "games"} onClick={() => setKind("games")}>{t("ranking.tabGames")}</button>
       </div>
-      {/* v189: every ranking can be read over one week, one month, six months, one year or all time. */}
       <div className="rankingPeriods" role="radiogroup" aria-label={t("ranking.periodAria")}>
         {RANKING_PERIODS.map((p) => (
           <button key={p} type="button" role="radio" aria-checked={period === p} aria-label={t(`ranking.periodLong.${p}` as MessageKey)} onClick={() => setPeriod(p)}>
@@ -176,12 +111,10 @@ export default function RankingHub({ bestScores, leagues, playerName, avatarSrc,
       </div>
       {kind === "games" ? <GamesIncomeRanking period={period} /> : <>
         <RankingPicker value={view} onChange={setView} />
-        {/* v179: phones and computers rank apart (v224: without saying so on screen, owner). */}
-        {!game ? <GlobalRanking embedded platform={platform} period={period} /> : (
-          <>
-            <GameRanking platform={platform} period={period} game={game} best={bestScores[bestScoreKey(game)]} league={showLeagues ? leagues[game.id] ?? emptyLeague() : emptyLeague()} playerName={playerName} avatarSrc={avatarSrc} />
-          </>
-        )}
+        {kind === "fictitious" ? <FictitiousRanking game={game ? game.id : "all"} period={period} platform={platform} />
+          : !game ? <GlobalRanking embedded platform={platform} period={period} /> : (
+            <div className="rankingEmpty" role="status"><h2>{t("ranking.notConfigured")}</h2></div>
+          )}
       </>}
     </div>
   );

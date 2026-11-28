@@ -70,7 +70,8 @@ async function partidas() {
   const bots = await Promise.all(Array.from({ length: n }, (_, i) => bot(STYLES[i % 3])));
   await Promise.all(bots.map(async (b, i) => {
     for (const g of pickGames(games, Number(process.env.SIM_MATCHES ?? 2), i)) {
-      await playOnline(b, g, report);
+      // v233: SIM_STAKE (cents, e.g. 100) plays the duels with a fictitious entry, so they reach the per-game ranking.
+      await playOnline(b, g, report, { stake: Number(process.env.SIM_STAKE ?? 0) });
       report.count("matches");
     }
   }));
@@ -95,7 +96,7 @@ async function competir() {
     if (j.status !== 200) report.add({ id: `group-join-${j.status}`, family: "competir", severity: "alto", title: `Unirse con el código falla (${j.status})`, detail: JSON.stringify(j.body) });
   }
   const gameIds = pickGames(games, 2, 7).map((g) => g.id);
-  const comp = await owner.phone.post("/api/groups", { action: "competition", mode: "group", groupIds: [group.id], config: { format: "all-vs-all", entryMinor: 0, gameIds, rounds: 2 } });
+  const comp = await owner.phone.post("/api/groups", { action: "competition", mode: "group", groupIds: [group.id], config: { format: "all-vs-all", entryMinor: Number(process.env.SIM_ENTRY ?? 0), gameIds, rounds: 2 } });
   const competitionId = comp.body?.competition?.id;
   if (!competitionId) return report.add({ id: "comp-create", family: "competir", severity: "alto", title: `Crear competición falla (${comp.status})`, detail: JSON.stringify(comp.body).slice(0, 300) });
   for (const m of members) await m.phone.post("/api/groups", { action: "enter", competitionId });

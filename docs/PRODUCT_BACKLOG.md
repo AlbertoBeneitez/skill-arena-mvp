@@ -1508,4 +1508,8 @@ Detalle: [releases/v125-saturn.md](releases/v125-saturn.md).
 ## v233-saturn · Foto del avatar centrada (28-nov-2026)
 
 - [x] Foto de la pantalla de avatar centrada entre el título y los botones.
-- [ ] Ranking de jugadores: hoy solo existe el de beneficio neto en euros (liquidaciones reales), vacío hasta que haya dinero real; las partidas gratis y las de los bots no entran. Decisión del propietario pendiente.
+- [x] Ranking de saldo ficticio por juego (grupos y duelos), pestaña Dinero real / Saldo ficticio / Juegos.
+- [x] Duelos con entrada en el saldo del servidor (migración 021).
+- [ ] Bote propio por duelo (migración que cambia una restricción: necesita al propietario; imprescindible para dinero real).
+- [ ] Movimientos de duelos en la lista de la Cartera (hoy solo ingresos y retiradas).
+- [ ] `ALLOW_PERSISTED_MATCH_TRAINING=1` en Preview si el propietario quiere duelos guardados en mobile-test.

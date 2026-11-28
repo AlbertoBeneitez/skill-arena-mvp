@@ -1305,6 +1305,7 @@ export default function DemoApp() {
     if(gameResult.serverMatch?.reason==="exact-tie"){
       setResult(resolvedResult);
       if(selectedStake>0)setBalance(value=>Number((value+selectedStake).toFixed(2)));
+      syncServerBalance();
       return;
     }
     // Balance games (slot, roulette) do not celebrate a "challenge cleared".
@@ -1351,6 +1352,19 @@ export default function DemoApp() {
     // One green attempt creates exactly one reply opportunity.
     // A blue/purple reply consumes it; purple never generates an extra blue.
     setNextTurn(selectedMode === "create" ? "existing" : "create");
+    syncServerBalance();
+  }
+
+  /**
+   * v233 · With an account, a duel's entry and prize are moved by the server (lib/server/duelMoney.ts): after the
+   * result, the balance shown is the server's. The local figure above is only the instant feedback.
+   */
+  function syncServerBalance() {
+    if (!(typeof serverAccount === "object" && serverAccount)) return;
+    void fetch("/api/wallet", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d && typeof d.balanceMinor === "number") setBalance(d.balanceMinor / 100); })
+      .catch(() => undefined);
   }
 
   function createClosedGroup(name: string, stake: number) {
@@ -2164,7 +2178,7 @@ export default function DemoApp() {
                 </button>
               )}
             </nav>
-            {avatarSection === "notices" && noticesOn ? <NoticeInboxView notices={notices} onAct={() => navigate("group")} /> : avatarSection === "ranking" ? <RankingHub platform={platform} bestScores={bestScores} leagues={leagues} playerName={playerName} avatarSrc={avatarSrc} showLeagues={!serverMode} /> : <>
+            {avatarSection === "notices" && noticesOn ? <NoticeInboxView notices={notices} onAct={() => navigate("group")} /> : avatarSection === "ranking" ? <RankingHub platform={platform} /> : <>
             {/* v178: the profile card itself edits the name and avatar (the separate rows are gone). */}
             <button type="button" className="profileStrip" onClick={editProfile} aria-label={`${playerName} · ${t("profile.editProfile")}`}><span className="profileAvatar"><img src={smallAvatar(avatarSrc)} alt="" /></span><div><span className="profileNameRow"><strong>{playerName}</strong><span className="profileEdit" aria-hidden="true"><UiIcon name="pencil" size={10} /></span></span><span className="profileNet">{t("profile.netLabel")} <b className={netEarnings < 0 ? "negative" : ""} dir="ltr">{netEarnings > 0 ? "+" : ""}{euro(netEarnings)}</b></span></div></button>
 

@@ -178,6 +178,12 @@ try {
     { groupId: g2.id, name: "Cometas", netMinor: -1000, competitions: 1 },
   ]);
   assert.deepEqual(await groupWinningsRanking(pool, "desktop"), []);
+  // v233 · the competition also writes each player's net per game (the fictitious ranking per game).
+  assert.deepEqual(
+    (await pool.query("SELECT account_id, game_id, net_minor::int AS net FROM arena_game_results WHERE source = 'competition' AND source_id = $1 ORDER BY net_minor DESC, account_id", [league.id])).rows
+      .map((r) => [r.game_id, r.net]),
+    [[GAME, 500], [GAME, 500], [GAME, -500], [GAME, -500]],
+  );
 
   // v230 · notices: filed by the server with the fact (good news only), never by the phone.
   const notices = async (who: string, competitionId: string) =>

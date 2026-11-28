@@ -8,6 +8,7 @@
  */
 import { randomInt, randomUUID } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
+import { recordGameResults, splitByGames } from "./gameResults";
 import { createGroupCompetition, groupStandings, matchOrder, recordGroupScore, roundGame, type GroupCompetition, type GroupConfig, type GroupPlayer } from "@/lib/groupCompetition";
 import { createGroupVersus, recordVersusScore, versusOutcome, versusPayouts, type GroupVersus, type VersusSetup } from "@/lib/groupVersus";
 import { isChanceGameId } from "@/lib/games";
@@ -316,6 +317,7 @@ async function settle(c: PoolClient, competitionId: string, mode: string, state:
     });
   }
   await c.query("UPDATE arena_competitions SET status = 'finished', result = $2::jsonb, finished_at = now() WHERE competition_id = $1", [competitionId, JSON.stringify(result)]);
+  await recordCompetitionResults(c, competitionId, mode === "group" ? (state as GroupCompetition) : (state as GroupVersus).comp, payouts);
   // v230: the winners are told (first place in a group competition; every player of the winning group in a versus).
   const base = await noticeBase(c, competitionId, mode);
   let winners: { id: string; group?: string }[] = [];
@@ -326,6 +328,21 @@ async function settle(c: PoolClient, competitionId: string, mode: string, state:
   }
   await addNotices(c, winners.map((w) => ({ accountId: w.id, kind: "competition-won" as const, key: `won:${competitionId}`,
     data: { ...base, ...(w.group ? { group: w.group } : {}) } })));
+}
+
+/**
+ * v233 · Per-game results of a finished competition with an entry (the fictitious ranking per game): each player's prize
+ * minus entry, split across the games of the matchdays they played (gameResults.ts).
+ */
+async function recordCompetitionResults(c: PoolClient, competitionId: string, comp: GroupCompetition, payouts: Record<string, number>) {
+  const k = (await c.query("SELECT entry_minor, platform FROM arena_competitions WHERE competition_id = $1", [competitionId])).rows[0];
+  const entry = Number(k?.entry_minor ?? 0);
+  if (!(entry > 0)) return;
+  const players = (await c.query("SELECT account_id FROM arena_competition_players WHERE competition_id = $1", [competitionId])).rows.map((r) => String(r.account_id));
+  const fallback = roundGame(comp, 1);
+  const rows = players.flatMap((id) => splitByGames((payouts[id] ?? 0) - entry, comp.matches.filter((m) => m.players.includes(id)).map((m) => m.gameId), fallback)
+    .map((part) => ({ accountId: id, ...part })));
+  await recordGameResults(c, "competition", competitionId, k.platform === "desktop" ? "desktop" : "mobile", rows);
 }
 
 /** v230: what every notice of a competition carries — its id, its mode and (in a group competition) the group's name. */

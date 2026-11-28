@@ -18,6 +18,7 @@ import { WELCOME_MINOR, foldName } from "@/lib/accountRules";
 import { EXCHANGE_FEE_BPS } from "@/lib/wallet";
 import type { Platform } from "@/lib/platform";
 import { depositPostings, ledgerBalance, postTransaction, welcomePostings, withdrawPostings } from "./ledger";
+import { refundExpiredDuels } from "./duelMoney";
 
 export type Account = { id: string; name: string; avatar: number; platform: Platform; createdAt: string; balanceMinor: number };
 export type Movement = { id: string; kind: "welcome" | "deposit" | "withdraw"; amountMinor: number; feeMinor: number; balanceAfter: number; at: string };
@@ -100,6 +101,17 @@ export async function updateProfile(pool: Pool, authKey: string, change: { name?
 }
 
 /**
+ * v233 · Gives back the entry of this player's duels that expired without a rival (duelMoney.ts). Called when the app
+ * loads the account, so the balance it shows already includes it. Never blocks loading the account.
+ */
+export async function refundExpiredDuelsOf(pool: Pool, authKey: string): Promise<void> {
+  await inTransaction(pool, async (c) => {
+    const found = await c.query("SELECT account_id FROM arena_accounts WHERE auth_key = $1 AND deleted_at IS NULL", [authKey]);
+    if (found.rows[0]) await refundExpiredDuels(c, found.rows[0].account_id as string);
+  }).catch(() => undefined);
+}
+
+/**
  * Right to erasure (v193): the account is anonymised, not deleted. Name, avatar and sign-in identity go; the row and its
  * money movements stay without a name for the legal retention period (decided by the owner on 15 Nov 2026; the period
  * itself is still to be confirmed with the lawyer). The name is free again and the person leaves every group.
@@ -119,6 +131,8 @@ export async function deleteAccount(pool: Pool, authKey: string): Promise<boolea
     // v230: notices and notice settings go with the account too.
     await c.query("DELETE FROM arena_notifications WHERE account_id = $1", [id]);
     await c.query("DELETE FROM arena_notification_settings WHERE account_id = $1", [id]);
+    // v233: the per-game results (the ranking's read model) go too; the ledger keeps the movements, without a name.
+    await c.query("DELETE FROM arena_game_results WHERE account_id = $1", [id]);
     return true;
   });
 }

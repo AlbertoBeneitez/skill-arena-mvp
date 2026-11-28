@@ -10,6 +10,7 @@ import {
 import type { VerifiedAttemptResult } from "../verified/contracts";
 import { hashManifest } from "./matchIntegrity";
 import { maybePruneOldAttempts } from "./attemptRetention";
+import { chargeDuelEntry, refundExpiredDuels, settleDuelMoney } from "./duelMoney";
 import type { Platform } from "../platform";
 import {
   PublicAttemptError,
@@ -27,7 +28,7 @@ const lost = (id: string, reason: string): VerifiedAttemptResult => ({
   attempt_id: id,
   failure: reason,
 });
-/** Atomic persistence adapter; no wallet or external provider effects. */
+/** Atomic persistence adapter. v233: a signed-in player's duel entry and prize move through the ledger (duelMoney.ts). */
 export class PostgresPublicAttemptRepository
   implements PublicAttemptRepository
 {
@@ -43,6 +44,15 @@ export class PostgresPublicAttemptRepository
       .then((r) => r.rows.length > 0)
       .catch(() => { this.platformColumn = null; return false; });
     return this.platformColumn;
+  }
+  /** v233: whether migration 021 (duel pots, per-game results) is applied. Until it is, duels move no server money. */
+  private moneyTables: Promise<boolean> | null = null;
+  private hasDuelMoney(c: PoolClient) {
+    this.moneyTables ??= c
+      .query(`SELECT 1 FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='arena_ledger_transactions' AND column_name='match_id'`)
+      .then((r) => r.rows.length > 0)
+      .catch(() => { this.moneyTables = null; return false; });
+    return this.moneyTables;
   }
   /** v203: whether migration 012 (arena_public_matches.solo) is applied. Until it is, Offline starts are refused. */
   private soloColumn: Promise<boolean> | null = null;
@@ -77,7 +87,7 @@ export class PostgresPublicAttemptRepository
   }
   private async resolve(c: PoolClient, match: string) {
     const m = await c.query(
-      `SELECT p.resolution, p.policy_version, m.manifest->>'game_id' AS game_id FROM arena_public_matches p JOIN arena_matches m USING(match_id) WHERE p.match_id=$1 FOR UPDATE OF p`,
+      `SELECT p.resolution, p.policy_version, m.manifest->>'game_id' AS game_id, COALESCE(to_jsonb(p)->>'platform','mobile') AS platform FROM arena_public_matches p JOIN arena_matches m USING(match_id) WHERE p.match_id=$1 FOR UPDATE OF p`,
       [match],
     );
     if (!m.rows.length || m.rows[0].resolution) return;
@@ -114,6 +124,9 @@ export class PostgresPublicAttemptRepository
         }),
       ],
     );
+    // v233: the entries of signed-in players are paid out in the same transaction that decides the duel.
+    if (await this.hasDuelMoney(c))
+      await settleDuelMoney(c, { matchId: match, gameId: m.rows[0].game_id, platform: m.rows[0].platform === "desktop" ? "desktop" : "mobile", winner, reason });
   }
   private async expire(c: PoolClient, row: PublicAttempt) {
     const r = await c.query(
@@ -186,6 +199,9 @@ export class PostgresPublicAttemptRepository
       if (quota.rows[0].n >= (args.accountId ? limits.perAccountDay : limits.perAnonymousDay))
         throw new PublicAttemptError("TRAINING_QUOTA", 429);
       if (await this.storageFull(c)) throw new PublicAttemptError("STORAGE_FULL", 503);
+      // v233: an entry is taken from the server balance of a signed-in player; give back first any expired duel's.
+      const money = args.accountId && args.stake > 0 && !args.solo && (await this.hasDuelMoney(c));
+      if (money) await refundExpiredDuels(c, args.accountId!);
       const pools = await this.hasPlatformColumn(c);
       if (!pools && args.platform !== "mobile") throw new PublicAttemptError("PLATFORM_POOL_UNAVAILABLE", 503);
       const solos = await this.hasSoloColumn(c);
@@ -195,8 +211,10 @@ export class PostgresPublicAttemptRepository
    WHERE m.player_b IS NULL AND m.player_a<>$1 AND a.slot='A' AND a.state='verified' AND p.resolution IS NULL AND p.scope='training' AND p.policy_version='${PUBLIC_MATCH_POLICY}' ${solos ? "AND NOT p.solo" : ""}
    AND p.expires_at>clock_timestamp() AND m.manifest->>'game_id'=$2 AND m.manifest->>'game_version'=$3 AND (m.manifest->'competition'->>'stake_minor')::int=$4
    ${pools ? "AND p.platform=$5" : ""}
+   ${args.accountId ? `AND a.account_id IS DISTINCT FROM $${pools ? 6 : 5}::uuid` : ""}
    ORDER BY m.stored_at,m.match_id LIMIT 1 FOR UPDATE OF m,p`,
-        pools ? [args.actor, args.gameId, args.gameVersion, args.stake, args.platform] : [args.actor, args.gameId, args.gameVersion, args.stake],
+        // v233: an account never meets itself (two devices of the same person), so it can never pay itself a prize.
+        [...(pools ? [args.actor, args.gameId, args.gameVersion, args.stake, args.platform] : [args.actor, args.gameId, args.gameVersion, args.stake]), ...(args.accountId ? [args.accountId] : [])],
       );
       let manifest: PublicAttempt["manifest"], slot: "A" | "B";
       if (candidate.rows[0]) {
@@ -250,6 +268,7 @@ export class PostgresPublicAttemptRepository
           ...(args.accountId ? [args.accountId] : []),
         ],
       );
+      if (money) await chargeDuelEntry(c, { accountId: args.accountId!, matchId: manifest.match_id, gameId: args.gameId, slot, stakeMinor: args.stake });
       return this.load(c, args.actor, ticket.attempt_id);
     });
   }

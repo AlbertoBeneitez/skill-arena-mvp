@@ -1,6 +1,6 @@
 import { cleanName, validAvatar } from "@/lib/accountRules";
 import { isPlatform } from "@/lib/platform";
-import { AccountError, createAccount, deleteAccount, findAccount, updateProfile } from "@/lib/server/accounts";
+import { AccountError, createAccount, deleteAccount, findAccount, refundExpiredDuelsOf, updateProfile } from "@/lib/server/accounts";
 import { accountContext, json, readJson } from "@/lib/server/accountHttp";
 import { getProductionPostgresPool } from "@/lib/server/postgresPool";
 import { refuseBot } from "@/lib/server/botProtection";
@@ -21,7 +21,9 @@ export async function GET(req: Request) {
   const ctx = accountContext(req, false);
   if (ctx instanceof Response) return ctx;
   try {
-    return json({ account: await findAccount(getProductionPostgresPool(), ctx.authKey), providerName: ctx.providerName });
+    const pool = getProductionPostgresPool();
+    await refundExpiredDuelsOf(pool, ctx.authKey); // v233: an unanswered duel's entry comes back before the balance is read
+    return json({ account: await findAccount(pool, ctx.authKey), providerName: ctx.providerName });
   } catch (e) { return failure(e); }
 }
 
