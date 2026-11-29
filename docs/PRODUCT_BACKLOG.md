@@ -1525,3 +1525,11 @@ Detalle: [releases/v125-saturn.md](releases/v125-saturn.md).
 - [x] Índice de documentación, `historico/` y comprobación de la documentación en `pnpm lint`.
 - [ ] Seguir dividiendo `DemoApp` (pantalla de partida, grupos locales, carga y guardado).
 - [x] Juntar los dos cambios de `main` (#11 y tareas del 15-nov): hecho en v234.
+
+## v235-saturn · Primeros 5 minutos de un colega (29-nov-2026)
+
+- [x] Bienvenida con Google como acción principal; «Entrar sin cuenta» discreto; proveedores sin claves ocultos.
+- [x] «DUELO · SIN ENTRADA» / «DUELO · RIVAL SIMULADO» en lugar de «ENTRENAMIENTO».
+- [x] Enlace de invitación con el código puesto (fallo en el modo con conexión).
+- [x] Grupo nuevo: reto entre grupos plegado y paneles vacíos ocultos.
+- [ ] Decidir: selector de entrada en los duelos del catálogo (sin él no hay dinero de duelos ni ranking de duelos).

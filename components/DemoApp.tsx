@@ -1623,7 +1623,7 @@ export default function DemoApp() {
   }
 
   if (screen === "welcome") {
-    return <WelcomeScreen providerNotice={providerNotice} authMessage={authMessage} doc={doc} onChoose={chooseProvider} onLocal={continueWithoutProvider} onDoc={setDoc} />;
+    return <WelcomeScreen providerNotice={providerNotice} authMessage={authMessage} doc={doc} live={authChecked ? authProviders : null} onChoose={chooseProvider} onLocal={continueWithoutProvider} onDoc={setDoc} />;
   }
 
   if (screen === "welcome-back") {
@@ -1743,7 +1743,7 @@ export default function DemoApp() {
 
         {screen === "group" && matchStartError && <p role="status">{matchStartError}</p>}
         {screen === "group" && !offline && typeof serverAccount === "object" && serverAccount && (
-          <ServerGroups key={`groups-${tabStart}`} accountId={serverAccount.id} playerName={playerName} avatarSrc={avatarSrc} balance={balance} onBalanceChanged={() => void loadServerAccount(false, playerName)} />
+          <ServerGroups key={`groups-${tabStart}`} accountId={serverAccount.id} playerName={playerName} avatarSrc={avatarSrc} balance={balance} initialJoinCode={pendingJoinCode} onBalanceChanged={() => void loadServerAccount(false, playerName)} />
         )}
         {screen === "group" && (offline || !(typeof serverAccount === "object" && serverAccount)) && (
           <GroupHub key={`hub-${tabStart}`}
@@ -1786,9 +1786,10 @@ export default function DemoApp() {
                 <small>
                   {matchScope === "group" && groupComp
                     ? t(groupComp.config.format === "tournament" ? "group.roundN" : "group.matchdayN", { n: groupComp.matches.reduce((r, m) => Math.max(r, m.round), 1) })
-                    : selectedStake === 0
-                      ? t("game.training")
-                      : t("game.duel", { n: selectedStake })}
+                    : selectedStake > 0
+                      ? t("game.duel", { n: selectedStake })
+                      // v235: a free match against a real rival is a duel, not training; Offline, the rival is simulated.
+                      : soloMatchRef.current ? t("game.duelSimulated") : serverMode ? t("game.duelFree") : t("game.training")}
                 </small>
               </div>
               <div className="gameHeaderActions">

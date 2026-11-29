@@ -38,9 +38,10 @@ const money = (minor: number) => formatMoney(minor / 100);
 const VERSUS_SOON = ["duel-groups", "relay-groups"] as const;
 const face = (avatar: unknown) => portraitSrc(Math.max(1, Number(avatar) || 1), "-s");
 
-type Props = { accountId: string; playerName: string; avatarSrc: string; balance: number; onBalanceChanged(): void };
+/** `initialJoinCode` (v235): the code of an invitation link, already in the «Tengo un código» field. */
+type Props = { accountId: string; playerName: string; avatarSrc: string; balance: number; initialJoinCode?: string; onBalanceChanged(): void };
 
-export default function ServerGroups({ accountId, playerName, avatarSrc, balance, onBalanceChanged }: Props) {
+export default function ServerGroups({ accountId, playerName, avatarSrc, balance, initialJoinCode = "", onBalanceChanged }: Props) {
   useI18n();
   const [data, setData] = useState<Overview | null>(null);
   const [message, setMessage] = useState("");
@@ -138,9 +139,11 @@ export default function ServerGroups({ accountId, playerName, avatarSrc, balance
   const challenges = (data?.open ?? []).filter((k) => !k.groupIds.some((id) => (data?.groups ?? []).some((g) => g.id === id)));
   const bottom = (
     <>
+      {/* v235 (first five minutes of a friend): challenging another group is folded until the owner opens it, and the
+          open challenges and the standings only show when they have something; a new group sees its own competition. */}
       {current && owner && (
-        <div className={hub.panel}>
-          <h2 className={hub.formTitle}>{t("sg.challengeTitle")} · {t("sg.vsLeague")}</h2>
+        <details className={`${hub.panel} gxFold`}>
+          <summary className={hub.formTitle}>{t("sg.challengeTitle")} · {t("sg.vsLeague")}<UiIcon name="chevronDown" size={18} className="gxFoldIcon" /></summary>
           {/* v229: the Eliminatoria is created from «Nueva competición» (Liga / Eliminatoria); here, the league of both groups. */}
           <p className={hub.hint}>{t("sg.vsLeagueHint")}</p>
           {/* v219 (owner): the same game finder as the competition form above (categories, search, covers). */}
@@ -155,11 +158,12 @@ export default function ServerGroups({ accountId, playerName, avatarSrc, balance
             onClick={() => void act({ action: "competition", mode: "versus-league", groupIds: [current.group.id], config: { entryMinor: vsEntry * 100, gameIds: [vsGame], rounds: 1 } })}>
             {t("sg.challengeCreate")}
           </button>
-        </div>
+        </details>
       )}
+      {challenges.length > 0 && (
       <div className={hub.panel}>
         <h2 className={hub.formTitle}>{t("sg.open")}</h2>
-        {challenges.length === 0 ? <p className={hub.hint}>{t("sg.noOpen")}</p> : (
+        {(
           <ul className={st.list}>
             {challenges.map((k) => (
               <li key={k.id}>
@@ -170,11 +174,12 @@ export default function ServerGroups({ accountId, playerName, avatarSrc, balance
           </ul>
         )}
       </div>
+      )}
       {/* v220 (owner): no ranking of all groups; the standings of the competitions of the player's group instead. */}
-      {current && (
+      {current && tables.length > 0 && (
         <div className={hub.panel}>
           <h2 className={hub.formTitle}>{t("sg.ranking")}</h2>
-          {tables.length === 0 ? <p className={hub.hint}>{t("sg.noRanking")}</p> : tables.map(({ id, competition: c, title, points }) => (
+          {tables.map(({ id, competition: c, title, points }) => (
             <article key={id} className="myGroup">
               <div className="myGroupHead"><strong>{title}</strong><span>{`${competitionTitle(c)} · ${competitionStatus(c)}`}</span></div>
               {points && <p className={hub.hint}>{points}</p>}
@@ -196,6 +201,7 @@ export default function ServerGroups({ accountId, playerName, avatarSrc, balance
       avatarSrc={avatarSrc}
       allowPhoto={false}
       joinError={!group ? message : ""}
+      initialJoinCode={initialJoinCode}
       onCreateGroup={(name) => void act({ action: "create", name })}
       onJoinGroup={(code) => void act({ action: "join", code })}
       onCreateCompetition={createCompetition}

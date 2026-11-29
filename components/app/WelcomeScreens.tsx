@@ -16,8 +16,14 @@ const Wordmark = () => (
   </h1>
 );
 
-export function WelcomeScreen({ providerNotice, authMessage, doc, onChoose, onLocal, onDoc }: {
+/**
+ * v235 · First five minutes of a friend (owner, 29-nov-2026): the first sign-in button is the main action (mint); the
+ * other sign-ins appear only when they work on this server (`live`, once known); entering without an account is a
+ * quiet text link that says what it means, instead of a big «Iniciar sesión» that did not sign anyone in.
+ */
+export function WelcomeScreen({ providerNotice, authMessage, doc, live, onChoose, onLocal, onDoc }: {
   providerNotice: AuthProviderInfo | null;
+  live: readonly string[] | null;
   authMessage: MessageKey | "" | null;
   doc: DocId | null;
   onChoose: (p: AuthProviderInfo) => void;
@@ -33,8 +39,8 @@ export function WelcomeScreen({ providerNotice, authMessage, doc, onChoose, onLo
         <Wordmark />
         <div className="authStack gxAuth">
           <div className="gxProviderList">
-            {visibleProviders("primary").map((p) => (
-              <button key={p.id} type="button" className={`gxProvider gxProvider-${p.id}`} aria-describedby={providerNotice?.id === p.id ? "provider-notice" : undefined}
+            {visibleProviders("primary").map((p, i) => (
+              <button key={p.id} type="button" className={`gxProvider gxProvider-${p.id}${i === 0 ? " gxProviderMain" : ""}`} aria-describedby={providerNotice?.id === p.id ? "provider-notice" : undefined}
                 onClick={() => onChoose(p)}>
                 <ProviderLogo id={p.id} />
                 <span>{t("welcome.continueWith", { provider: p.name })}</span>
@@ -43,7 +49,7 @@ export function WelcomeScreen({ providerNotice, authMessage, doc, onChoose, onLo
           </div>
           <div className="gxProviderMore">
             <div className="gxProviderIcons">
-              {visibleProviders("secondary").map((p) => (
+              {visibleProviders("secondary").filter((p) => !live || live.includes(p.id)).map((p) => (
                 <button key={p.id} type="button" className={`gxProviderIcon gxProvider-${p.id}`} aria-label={t("welcome.continueWith", { provider: p.name })}
                   aria-describedby={providerNotice?.id === p.id ? "provider-notice" : undefined}
                   onClick={() => onChoose(p)}>
@@ -53,7 +59,7 @@ export function WelcomeScreen({ providerNotice, authMessage, doc, onChoose, onLo
             </div>
           </div>
           <p id="provider-notice" className="gxProviderNotice" role="status">{providerNotice ? t("welcome.providerSoon", { provider: providerNotice.name }) : authMessage ? t(authMessage) : ""}</p>
-          <button className="authButton guest galacticEntryAction gxLocalEntry" aria-label={t("welcome.loginAria")} onClick={onLocal}><span>{t("welcome.login")}</span></button>
+          <button type="button" className="gxNoAccount" aria-label={t("welcome.noAccountAria")} onClick={onLocal}>{t("welcome.noAccount")}</button>
         </div>
         <p className="welcomeLegal">
           {t("identity.terms", { terms: "\u0001", privacy: "\u0002" }).split(/(\u0001|\u0002)/).map((part, index) =>

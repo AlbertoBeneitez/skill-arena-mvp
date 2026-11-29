@@ -4303,3 +4303,17 @@ main.appShell, main.onboarding.gxStage { animation: gxScreenIn .32s ease-out; }
 }
 .appShell .gxHomeBar .gxHomeBtn.gxHomeBtnMoney.gxHomeBtnMoney:focus-visible { outline: 2px solid #8fe2d8; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .appShell .gxHomeBar .gxHomeBtn.gxHomeBtnMoney.gxHomeBtnMoney { transition: none; } }
+
+/* v235 · First five minutes of a friend (owner, 29-nov-2026). */
+/* Welcome: the first sign-in is the main action (mint, like every action); entering without an account is a quiet link. */
+.gxWelcome .gxProvider.gxProviderMain { background: #8fe2d8; color: #06201d; border-color: transparent; box-shadow: 0 4px 0 #3d7d76, 0 10px 18px -10px rgba(0, 0, 0, .9); font-weight: 700; }
+.gxWelcome .gxProvider.gxProviderMain:active { translate: 0 3px; box-shadow: 0 1px 0 #3d7d76; }
+.gxWelcome .gxNoAccount { display: block; margin: 6px auto 0; min-height: 44px; padding: 0 12px; border: 0; background: none; color: #9c9ea6; font: 600 15px/1 var(--gx-ui); text-decoration: underline; text-underline-offset: 3px; -webkit-tap-highlight-color: transparent; }
+.gxWelcome .gxNoAccount:focus-visible { outline: 2px solid #8fe2d8; outline-offset: 2px; border-radius: 8px; }
+/* Groups: «Retar a otro grupo» folded until opened. */
+details.gxFold > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; list-style: none; min-height: 44px; margin: 0; }
+details.gxFold > summary::-webkit-details-marker { display: none; }
+details.gxFold > summary .gxFoldIcon { flex: none; transition: rotate .2s ease; color: #9c9ea6; }
+details.gxFold[open] > summary .gxFoldIcon { rotate: 180deg; }
+details.gxFold:not([open]) { padding-bottom: 14px; }
+@media (prefers-reduced-motion: reduce) { details.gxFold > summary .gxFoldIcon { transition: none; } }
