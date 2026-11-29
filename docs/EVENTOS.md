@@ -31,7 +31,8 @@ Objetivo del propietario (16-nov-2026): medir casi todo, que sea **auditable, re
 
 ## Catálogo (versión 1)
 
-`screen_view{screen}`, `game_opened`, `game_left{ms}`, `setting_changed{setting}` (cliente) ·
+`screen_view{screen}`, `game_opened`, `game_left{ms}`, `setting_changed{setting}`, `client_error{where,name}` (v238:
+dónde y el tipo de error, nunca el mensaje; como mucho 5 por página) (cliente) ·
 `group_created`, `group_joined`, `competition_created{mode,games}`, `competition_entered{mode}`,
 `competition_finished{mode,players,won}` (servidor; los escribirán las rutas de grupos).
 
@@ -39,3 +40,12 @@ Objetivo del propietario (16-nov-2026): medir casi todo, que sea **auditable, re
 
 Partidas por juego y día; abandono en el primer minuto (`abandoned`); distribución de puntuaciones por versión;
 jugadores activos por día y plataforma; juegos más abiertos y tiempo en cada uno.
+
+## Panel interno (v238)
+
+`/interno`, solo para las cuentas de `STUDIO_OWNER_ACCOUNTS` (las demás reciben «no existe»). Se calcula al abrirlo
+(`lib/server/internalMetrics.ts`) y no guarda nada. Sin consentimiento solo cuenta partidas por juego (todas, sin
+persona ni tiempo: terminadas, abandonadas, rechazadas). Por persona, duraciones, abandonos, juegos abiertos y errores
+del navegador: solo cuentas cuyo último «sí» es de la versión vigente; quien lo retira deja de aparecer al instante. Sin
+identificadores de cuenta en la página. Comentarios: `arena_feedback` (migración 023), los que los jugadores envían.
+Prueba: `scripts/verify-internal-metrics.ts`.

@@ -18,6 +18,7 @@ if (process.argv[2] === "repository") {
   await import("../.det-test/scripts/verify-groups.js");
   await import("../.det-test/scripts/verify-duel-money.js");
   await import("../.det-test/scripts/verify-events.js");
+  await import("../.det-test/scripts/verify-internal-metrics.js");
   await import("../.det-test/scripts/verify-group-relays.js");
 } else {
   await import("../.det-test/scripts/verify-wallet.js");

@@ -33,3 +33,15 @@ export function track(kind: EventKind, data?: Record<string, string | number>, g
 }
 
 export function flushAnalytics() { if (enabled) flush(); }
+
+/** v238 · Reports uncaught errors as `client_error` (only with consent, like every event): where and the error's
+ * type, nothing else. At most a few per page so a broken loop cannot flood the queue. */
+let errorsSent = 0;
+const tokenOf = (value: string, max: number) => (value.replace(/[^a-z0-9_.:-]+/gi, "_").replace(/^_+|_+$/g, "").slice(0, max) || "unknown");
+export function trackClientError(where: string, error: unknown) {
+  if (!enabled || errorsSent >= 5) return;
+  errorsSent++;
+  const name = error instanceof Error ? error.name : typeof error === "string" ? "string" : "unknown";
+  track("client_error", { where: tokenOf(where, 40), name: tokenOf(name, 40) });
+  flush();
+}

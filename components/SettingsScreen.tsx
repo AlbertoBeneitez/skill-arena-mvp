@@ -29,6 +29,7 @@ export default function SettingsScreen({
   measurement,
   onMeasurement,
   onOpenDoc,
+  onFeedback,
   onBack,
 }: {
   soundOn: boolean;
@@ -41,6 +42,8 @@ export default function SettingsScreen({
   measurement: boolean | null;
   onMeasurement(next: boolean): void;
   onOpenDoc(doc: DocId): void;
+  /** v238: opens «Enviar comentario». */
+  onFeedback(): void;
   onBack(): void;
 }) {
   const { t } = useI18n();
@@ -129,6 +132,10 @@ export default function SettingsScreen({
 
       <section className="settingsGroup" aria-labelledby="set-info">
         <h2 id="set-info">{t("settings.sectionInfo")}</h2>
+        <button type="button" className="settingsRow settingsLink" onClick={onFeedback}>
+          <span><strong>{t("feedback.title")}</strong></span>
+          <b aria-hidden="true">›</b>
+        </button>
         {DOC_ORDER.filter((doc) => doc !== "responsible").map((doc) => (
           <button key={doc} type="button" className="settingsRow settingsLink" onClick={() => onOpenDoc(doc)}>
             <span><strong>{t(DOC_TITLES[doc])}</strong></span>

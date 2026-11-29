@@ -37,7 +37,7 @@ import { AppHeader, TabBar } from "./app/AppChrome";
 import ProfileScreen from "./app/ProfileScreen";
 import EntryPicker from "./app/EntryPicker";
 import { setNextPairing } from "@/lib/verified/attemptTransport";
-import { flushAnalytics, setAnalyticsEnabled, track } from "@/lib/analytics";
+import { flushAnalytics, setAnalyticsEnabled, track, trackClientError } from "@/lib/analytics";
 import { gameTone, haptic, setGameSoundEnabled, startGameMusic, stopGameMusic } from "@/lib/gameFeedback";
 import { formatMoney, formatNumber, initLocale, setLocale, t, useI18n, LOCALE_STORAGE_KEY, type MessageKey, type Vars } from "@/lib/i18n";
 import { formatScore } from "@/lib/scoreFormat";
@@ -47,6 +47,7 @@ import type { DocId } from "@/lib/i18n/docs";
 import { initSettings, resetSettings, updateSettings, useSettings, SETTINGS_STORAGE_KEY } from "@/lib/settings";
 import DocSheet from "./DocSheet";
 import SettingsScreen from "./SettingsScreen";
+import FeedbackSheet, { type FeedbackContext } from "./app/FeedbackSheet";
 import ConfirmDialog from "./ConfirmDialog";
 import LeagueResult from "./LeagueResult";
 import RankingHub from "./GameRanking";
@@ -1080,6 +1081,8 @@ export default function DemoApp() {
   /** v203: Offline plays every duel against an invented rival, like the local groups: no server pairing decisions. */
   const serverMode = offline ? false : persistentTraining;
   /** v203: the match now open is played against invented rivals (Offline duel or local group): kept out of pairing. */
+  /** v238: «Enviar comentario» open, with where it was opened from. */
+  const [feedback, setFeedback] = useState<FeedbackContext | null>(null);
   const soloMatchRef = useRef(false);
   usePendingMatchResolution(screen==="game"&&result!==null,attemptSummary,finishMatch);
 
@@ -1585,6 +1588,16 @@ export default function DemoApp() {
     }
   }
   // Screens and games opened (catalogue events; nothing is sent unless the player agreed).
+  // v238: uncaught errors are reported (with consent only) with where they happened and their type.
+  const errorWhereRef = useRef("home");
+  errorWhereRef.current = screen === "game" ? `game:${selectedGame.id}` : screen;
+  useEffect(() => {
+    const onError = (event: ErrorEvent) => trackClientError(errorWhereRef.current, event.error ?? event.message);
+    const onRejection = (event: PromiseRejectionEvent) => trackClientError(errorWhereRef.current, event.reason);
+    window.addEventListener("error", onError);
+    window.addEventListener("unhandledrejection", onRejection);
+    return () => { window.removeEventListener("error", onError); window.removeEventListener("unhandledrejection", onRejection); };
+  }, []);
   useEffect(() => {
     if (screen === "game") return;
     track("screen_view", { screen });
@@ -1942,6 +1955,12 @@ export default function DemoApp() {
                     </>
                   )}
                 </fieldset>
+                {/* v238: a discreet way to tell the team about this match (shown only when the result is ready). */}
+                {resultActionsReady && (
+                  <button type="button" className="resultFeedback" onClick={() => setFeedback({ screen: "result", gameId: selectedGame.id })}>
+                    {t("feedback.aboutMatch")}
+                  </button>
+                )}
               </div>
             )}
           </section>
@@ -1969,6 +1988,7 @@ export default function DemoApp() {
             measurement={measurement}
             onMeasurement={changeMeasurement}
             onOpenDoc={setDoc}
+            onFeedback={() => setFeedback({ screen: "settings", gameId: null })}
             onBack={() => navigate("profile")}
           />
         )}
@@ -1978,6 +1998,7 @@ export default function DemoApp() {
         <TabBar current={screen} avatarSrc={smallAvatar(avatarSrc)} playerName={playerName} unread={notices.unread} onTab={(tab) => navigate(tab)} onSameTab={goToTabStart} />
       )}
       {doc && <DocSheet doc={doc} onClose={() => setDoc(null)} />}
+      {feedback && <FeedbackSheet context={feedback} onClose={() => setFeedback(null)} />}
       {confirmAction === "reset" && (
         <ConfirmDialog title={t("settings.resetStatsTitle")} body={t("settings.resetStatsBody")} onConfirm={resetStats} onCancel={() => setConfirmAction(null)} />
       )}

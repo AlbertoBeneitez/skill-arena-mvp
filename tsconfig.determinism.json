@@ -42,6 +42,7 @@
     "scripts/verify-groups.ts",
     "scripts/verify-duel-money.ts",
     "scripts/verify-events.ts",
+    "scripts/verify-internal-metrics.ts",
     "scripts/verify-ranking-repository.ts",
     "scripts/verify-orb-v1.ts",
     "scripts/verify-orb-v2.ts",

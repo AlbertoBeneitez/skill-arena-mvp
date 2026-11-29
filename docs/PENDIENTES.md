@@ -4,7 +4,7 @@ Lista viva (propietario, 29-nov-2026: «soluciona lo que puedas y lo que no vete
 punto dice qué falta, por qué no lo hace Claude y qué hacer. Lo que se resuelve se tacha con la fecha y se borra en la
 siguiente revisión. Lo que Claude sí ha resuelto está en las notas de cada versión ([releases/](releases/)).
 
-Actualizado: 29-nov-2026 (v237).
+Actualizado: 29-nov-2026 (v238).
 
 ## Para la beta con 5 amigos (en orden)
 
@@ -19,7 +19,10 @@ Actualizado: 29-nov-2026 (v237).
    escribir. Con datos de personas reales tiene que estar. *Necesito de ti:* nombre (o empresa) y un correo; Claude lo
    pone en los 10 idiomas.
 4. **Orden de subir** v235 y v236 a `mobile-test` (una compilación; la cubre el saldo incluido en el plan Pro).
-5. **Probar con un amigo** (Claude no juega partidas): un duelo sin entrada y otro con 1 ₡ entre los dos móviles, un
+5. **Panel interno.** Cuando esté subida la v238, entra en `…/interno` con tu cuenta de Google: te enseñará tu clave
+   de cuenta (`google:…`). Pásamela y la pongo en `STUDIO_OWNER_ACCOUNTS` (Preview); o ponla tú. Sin ella el panel
+   dice que no existe. Para el informe semanal: botón «Copiar datos» del panel y pegármelo.
+6. **Probar con un amigo** (Claude no juega partidas): un duelo sin entrada y otro con 1 ₡ entre los dos móviles, un
    Solitaire y un Mine Grid (mismo reparto para los dos); mirar el ranking de saldo ficticio y el saldo de los dos.
    Los grupos online todavía no se pueden jugar (ver abajo).
 

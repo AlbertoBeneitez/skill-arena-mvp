@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
       : undefined);
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/qa/"] },
+    rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/qa/", "/interno"] },
     ...(base ? { sitemap: `${base}/sitemap.xml` } : {}),
   };
 }

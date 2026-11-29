@@ -133,6 +133,7 @@ export async function deleteAccount(pool: Pool, authKey: string): Promise<boolea
     await c.query("DELETE FROM arena_notification_settings WHERE account_id = $1", [id]);
     // v233: the per-game results (the ranking's read model) go too; the ledger keeps the movements, without a name.
     await c.query("DELETE FROM arena_game_results WHERE account_id = $1", [id]);
+    await c.query("DELETE FROM arena_feedback WHERE account_id = $1", [id]); // v238: comments go with the account
     return true;
   });
 }

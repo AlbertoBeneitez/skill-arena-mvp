@@ -19,6 +19,9 @@ export const EVENT_CATALOG = {
   game_opened: { source: "client", game: true, fields: {} },
   game_left: { source: "client", game: true, fields: { ms: int(0, 3_600_000) } },
   setting_changed: { source: "client", game: false, fields: { setting: token() } },
+  // v238: a JavaScript error in the player's browser. Only where (screen, or "game:<id>") and the error's type
+  // (TypeError, ChunkLoadError…); never its message, stack or any free text.
+  client_error: { source: "client", game: false, fields: { where: token(40), name: token(40) } },
   group_created: { source: "server", game: false, fields: {} },
   group_joined: { source: "server", game: false, fields: {} },
   competition_created: { source: "server", game: false, fields: { mode: token(), games: int(1, 20) } },

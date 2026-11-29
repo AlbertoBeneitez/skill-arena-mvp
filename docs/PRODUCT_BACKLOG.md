@@ -1548,3 +1548,11 @@ Detalle: [releases/v125-saturn.md](releases/v125-saturn.md).
 - [x] Revisión de los 14 juegos (`docs/REVISION_JUEGOS_BETA.md`); marcador y Mine Grid arreglados.
 - [ ] Jugar los grupos online desde la app, con el mismo escenario por partida y sin sorteo como desempate.
 - [ ] Lo que solo se ve jugando: lista en la revisión.
+
+## v238-saturn · Medir y escuchar (29-nov-2026)
+
+- [x] Panel interno `/interno` con consentimiento aplicado en el servidor.
+- [x] «Enviar comentario» en Ajustes y bajo cada resultado.
+- [x] Errores del navegador como evento (con consentimiento).
+- [ ] Clave del propietario en `STUDIO_OWNER_ACCOUNTS`.
+- [ ] Informe tras la primera semana de beta.

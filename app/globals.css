@@ -4329,3 +4329,41 @@ details.gxFold:not([open]) { padding-bottom: 14px; }
 .gxEntryRow button:disabled { opacity: .38; }
 .gxEntryRow button:focus-visible { outline: 2px solid #8fe2d8; outline-offset: 2px; }
 .gxEntryRule { margin: 8px 0 0; text-align: center; color: #9c9ea6; font: 500 12.5px/1.35 var(--gx-ui); }
+
+/* v238 · «Enviar comentario»: the confirm card with a text area; a quiet text link under the result actions. */
+.feedbackCard { width: min(100%, 420px); }
+.feedbackLabel { display: block; margin: 0 0 8px; color: #c7d8e8; font-size: 15px; line-height: 1.45; }
+.feedbackText { width: 100%; box-sizing: border-box; min-height: 120px; resize: vertical; padding: 12px; border-radius: 14px;
+  border: 1px solid var(--gx-edge-hi); background: #101012; color: var(--gx-ink); font: 400 16px/1.45 var(--gx-ui); }
+.feedbackText:focus-visible { outline: 2px solid #8fe2d8; outline-offset: 1px; }
+.feedbackMeta { display: flex; justify-content: space-between; gap: 12px; margin: 8px 0 14px !important; font-size: 13px !important; color: rgba(199,216,232,.7) !important; }
+.feedbackError { margin: 0 0 12px !important; color: #ff9b9b !important; font-size: 14px !important; }
+.resultFeedback { display: block; margin: 14px auto 0; min-height: 44px; padding: 0 14px; border: 0; background: none;
+  color: rgba(199,216,232,.72); font: 600 14px/1 var(--gx-ui); text-decoration: underline; text-underline-offset: 3px; }
+.resultFeedback:focus-visible { outline: 2px solid #8fe2d8; border-radius: 10px; }
+
+/* v238 · Internal panel (owner only): plain, dense and readable on a phone. */
+.ipPage { max-width: 1100px; margin: 0 auto; padding: 20px 14px 60px; color: #e6e9ec; font: 400 15px/1.5 var(--gx-ui); }
+.ipPage h1 { margin: 0; font: 700 24px/1.2 var(--gx-display); }
+.ipPage h2 { margin: 30px 0 10px; font: 700 17px/1.3 var(--gx-ui); color: #8fe2d8; }
+.ipPage code { padding: 1px 6px; border-radius: 6px; background: #1b1c1f; word-break: break-all; }
+.ipHead { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: end; justify-content: space-between; }
+.ipFilters { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.ipFilters label { display: grid; gap: 4px; font-size: 13px; color: #a9b6c2; }
+.ipFilters select, .ipFilters button { min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid #2d3035; background: #151619; color: #e6e9ec; font: 600 14px/1 var(--gx-ui); }
+.ipFilters button { border-color: #3d6b66; color: #8fe2d8; }
+.ipCards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 18px 0 8px; }
+.ipCards div { padding: 12px 14px; border-radius: 14px; background: #131417; border: 1px solid #25272b; }
+.ipCards b { display: block; font: 700 26px/1.1 var(--gx-ui); font-variant-numeric: tabular-nums; color: #f4dcaa; }
+.ipCards span { font-size: 13px; color: #a9b6c2; }
+.ipNote, .ipEmpty { color: #a9b6c2; font-size: 14px; }
+.ipTableWrap { overflow-x: auto; margin: 0 0 10px; border-radius: 12px; border: 1px solid #25272b; }
+.ipTable { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ipTable th, .ipTable td { padding: 8px 12px; text-align: right; border-bottom: 1px solid #1f2124; }
+.ipTable thead th { position: sticky; top: 0; background: #17181b; color: #a9b6c2; font-weight: 600; }
+.ipTable th[scope="row"], .ipTable thead th:first-child { text-align: left; color: #e6e9ec; }
+.ipTable td.ipText { text-align: left; }
+.ipFeedback { padding: 0; margin: 0; list-style: none; display: grid; gap: 10px; }
+.ipFeedback li { padding: 12px 14px; border-radius: 12px; background: #131417; border: 1px solid #25272b; }
+.ipFeedback p { margin: 0 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ipFeedback small { color: #a9b6c2; }
