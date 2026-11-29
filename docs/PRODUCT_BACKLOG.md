@@ -1524,4 +1524,4 @@ Detalle: [releases/v125-saturn.md](releases/v125-saturn.md).
 - [x] `DemoApp` dividido en `components/app/`.
 - [x] Índice de documentación, `historico/` y comprobación de la documentación en `pnpm lint`.
 - [ ] Seguir dividiendo `DemoApp` (pantalla de partida, grupos locales, carga y guardado).
-- [ ] Juntar los dos cambios de `main` (#11 y tareas del 15-nov) antes de lanzar a producción.
+- [x] Juntar los dos cambios de `main` (#11 y tareas del 15-nov): hecho en v234.

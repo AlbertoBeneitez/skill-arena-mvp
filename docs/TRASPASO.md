@@ -26,8 +26,8 @@ Para retomar el simulador en una máquina nueva: crear la base `skill_arena_sim`
 2. **Entrar con Google:** el cliente está en modo Pruebas; el propietario añade los 5 correos y la dirección de
    retorno de la URL de la beta.
 3. **Privacidad:** falta la identidad del responsable y un correo de contacto.
-4. **`main`:** tiene dos cambios que `mobile-test` no tiene (#11 y las tareas del 15-nov); juntarlos antes de lanzar a
-   producción.
+4. **`main`:** sus dos cambios (#11 y las tareas del 15-nov) ya están juntados desde v234; lanzar a producción es un
+   avance normal de `main` cuando el propietario lo ordene.
 5. **Vercel Pro:** decisión del propietario el 12-dic (no cancelar antes).
 
 ## Siguiente trabajo (21-nov), en orden

@@ -31,3 +31,11 @@ y la documentación no estaba al día. Sin cambios en juegos, reglas, puntuacion
   nombra la última migración, si la versión de la app no tiene notas o si hay enlaces rotos en STATE, TRASPASO o el
   índice.
 - **`docs/TRASPASO.md`:** lista de lo que falta para la beta con 5 amigos.
+
+## `main` juntado (propietario, 29-nov: «júntalas con el resto»)
+
+Los dos cambios que solo tenía `main` (#11: especificación e integridad de juegos, con `scripts/game-integrity.mjs`,
+`docs/game-spec-template.md` y su workflow; las tareas de copia diaria y salud ya estaban) están juntados en esta
+versión. En los archivos de la demo antigua (`DemoApp.tsx`, `globals.css`, `layout.tsx`) manda la app actual; el README
+explica el registro de integridad. `main` vuelve a ser antecesor de esta línea: lanzar a producción será un avance
+normal cuando el propietario lo ordene.

@@ -46,7 +46,7 @@ para replay). Fuente de verdad: `lib/games.ts`.
 
 | Pieza | Estado |
 | --- | --- |
-| Producción (`skill-arena-mvp.vercel.app`) | Sirve `main`: la demo del 29 de septiembre más dos pull requests que el propietario fusionó en `main` (#11 especificación e integridad de juegos, 21-nov; tareas de copia diaria y salud, 15-nov). **`main` ya no es antecesor de `mobile-test`**: lanzar a producción exige juntar antes esos dos cambios (los conflictos están en archivos de la demo antigua, como `DemoApp.tsx`) |
+| Producción (`skill-arena-mvp.vercel.app`) | Sirve `main`: la demo del 29 de septiembre más dos pull requests fusionados en `main` (#11 especificación e integridad de juegos, 21-nov; copia diaria y salud, 15-nov). Desde v234 esos dos cambios están juntados en la línea de `mobile-test` (en los archivos de la demo antigua manda la app actual), así que `main` vuelve a ser antecesor y lanzar a producción es un avance normal cuando el propietario lo ordene |
 | Vistas previas | Solo compilan `mobile-test` y `main` (`vercel.json`, desde v229). Públicas: la protección de Vercel está desactivada (comprobado el 29-nov) |
 | Node | 24 (`.nvmrc`, Vercel). La CI repite el determinismo en Node 22 |
 | Variables en Vercel | Production y Preview: `AUTH_SECRET`, `AUTH_GOOGLE_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_SECRET`, `MATCH_SIGNING_SECRET`, `ALLOW_LEGACY_STATELESS_TRAINING` y `DATABASE_URL` / `DATABASE_*` de Neon (sensibles). Solo Production: `AUTH_URL`. **Falta** `ALLOW_PERSISTED_MATCH_TRAINING`: sin ella no hay duelos ni partidas de grupo entre personas (comprobado el 29-nov) |

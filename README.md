@@ -74,3 +74,18 @@ La consulta se conserva al cambiar de pantalla, así que al recargar el mismo en
 Ver `THIRD_PARTY_NOTICES.md` (por ejemplo, la mecánica de Tower Drop se inspira en `iamkun/tower_game`, MIT; no se reutilizan sus recursos). El repositorio aún no declara una licencia propia; mientras el propietario no elija una, rige el copyright por defecto del autor.
 
 Notas históricas de versiones antiguas: `docs/releases/early-readme-notes-v12-v14.md`.
+
+## Especificación e integridad de los juegos
+
+Traído de `main` (#11, 21-nov-2026). Cada juego publicado puede vivir con una especificación (`games/<id>/SPEC.md`,
+plantilla en `docs/game-spec-template.md`) y un manifiesto (`games/<id>/manifest.json`); los hashes de cada versión
+quedan en `games/versions.log.jsonl`, un registro solo-añadir encadenado. Hoy no hay juegos registrados ahí: los
+núcleos verificados del catálogo siguen en `lib/verified/` con sus pruebas de determinismo.
+
+```bash
+node scripts/game-integrity.mjs verify                          # hashes, especificación y registro
+node scripts/game-integrity.mjs register <id> --version X.Y.Z   # registra una versión nueva
+node scripts/game-integrity.mjs scan                            # busca azar o reloj en la lógica de juego
+```
+
+El workflow «Integridad de juegos» ejecuta `verify` en cada pull request y en cada subida a `main`.
