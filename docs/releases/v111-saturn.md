@@ -3,7 +3,7 @@
 Base: v110-saturn (7c712f1).
 
 ## Nuevo juego: Galactic Bowling (`bowling@1.0.0`, verificado por replay)
-- Bolos de diez con 10 marcos y puntuación reglamentaria. La pista está en perspectiva y la cámara sigue a la bola. Los bolos chocan y se dispersan con física determinista. Detalle en `docs/BOWLING_V1.md`.
+- Bolos de diez con 10 marcos y puntuación reglamentaria. La pista está en perspectiva y la cámara sigue a la bola. Los bolos chocan y se dispersan con física determinista. Detalle en `docs/historico/BOWLING_V1.md`.
 - Para lanzar: arrastra la bola para colocarla y desliza hacia arriba. La dirección, la velocidad y la curva del gesto marcan el ángulo, la potencia y el efecto.
 - Animación de pleno: destello, rayos giratorios, confeti y chispas, bolos volando hacia la cámara y un "¡PLENO!" con relieve, degradado y brillo. Con plenos seguidos sale DOBLE o "N PLENOS SEGUIDOS". El botón "Saltar ⏭" (o un toque en cualquier sitio) la termina. El semipleno tiene una celebración más corta.
 

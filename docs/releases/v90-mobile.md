@@ -17,7 +17,7 @@ necessary target cue and impacts. Twelve trials are fully aggregated; no target
 ends the run early. New generator/protocol2/adapter preserve V1. Original tension
 music reuses mute/cleanup. Core/render/input/security/replay checks and complete
 native touch wins/wrong/early/restart in both orientations and small screens.
-Details/golden: [Gallery V2](../SHOT_GALLERY_V2.md).
+Details/golden: [Gallery V2](../historico/SHOT_GALLERY_V2.md).
 
 Typecheck/lint, production builds and full deterministic/history suite required;
 exact CI/Vercel HEAD must pass before mobile-test promotion. Hosted previews may

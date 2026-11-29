@@ -8,4 +8,4 @@ Parte de v34-mobile. Nuevo Billar VERIFIED, loader lazy y adapter append-only de
 - QA Chromium táctil: victoria vertical (14 tiros, 21830 puntos), victoria horizontal (14 tiros, 21830 puntos), derrota por agotar siete tiros, cancelación, verificación única y reinicio con nuevo ticket. Cero errores de página.
 - Typecheck/lint, determinismo, repositorios PostgreSQL local y build pasan.
 
-Competición real, identidad, dinero y emparejamiento durable permanecen desactivados. QA humana en dispositivos físicos recomendable. Pendientes Dardos, integración pública de Mine Grid, Shot Gallery, evolución Alien Dash y el resto del pulido auditado. Véase docs/BILLIARDS_V1.md.
+Competición real, identidad, dinero y emparejamiento durable permanecen desactivados. QA humana en dispositivos físicos recomendable. Pendientes Dardos, integración pública de Mine Grid, Shot Gallery, evolución Alien Dash y el resto del pulido auditado. Véase docs/historico/BILLIARDS_V1.md.

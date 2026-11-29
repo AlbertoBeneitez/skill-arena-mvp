@@ -13,7 +13,7 @@ Full deterministic/history suite, typecheck/lint, production build and diff chec
 passed. Golden and specific tests cover1000courses,384starts,eight long routes,
 carry/phase/target/farming/invalid inputs/server replay. Native touch complete
 long runs and defeats in both orientations, restart/rotation/cancel/blur and
-abandoned record checked. Details: [River V4](../RIVER_DASH_V4.md).
+abandoned record checked. Details: [River V4](../historico/RIVER_DASH_V4.md).
 
 No production identity, money or database activation. Next: safe persisted Mine
 HTTP integration using existing private authority and PostgreSQL; actual public

@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "node scripts/build-migrations.mjs --check && next build",
     "start": "next start",
-    "lint": "node scripts/build-migrations.mjs --check && tsc --noEmit && oxlint -c .oxlintrc.json --deny-warnings app components lib",
+    "lint": "node scripts/build-migrations.mjs --check && node scripts/verify-docs.mjs && tsc --noEmit && oxlint -c .oxlintrc.json --deny-warnings app components lib",
     "check": "pnpm lint && pnpm test:determinism",
     "test:determinism": "node -e \"require('fs').rmSync('.det-test',{recursive:true,force:true})\" && tsc --project tsconfig.determinism.json && node scripts/run-determinism.mjs",
     "test:repository": "node scripts/verify-i18n.cjs && tsc --project tsconfig.determinism.json && node scripts/run-determinism.mjs repository",
@@ -15,7 +15,8 @@
     "sim:ui": "node scripts/sim/ui-bots.cjs",
     "sim:offline": "tsc -p tsconfig.sim.json && node scripts/sim/run.mjs offline",
     "qa:visual": "node scripts/qa-visual.cjs",
-    "css:prune": "node scripts/css-prune.mjs"
+    "css:prune": "node scripts/css-prune.mjs",
+    "test:docs": "node scripts/verify-docs.mjs"
   },
   "dependencies": {
     "arctic": "3.7.0",

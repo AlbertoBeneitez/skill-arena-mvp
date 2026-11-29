@@ -1,7 +1,7 @@
 # Revisión estratégica de seguridad y anti-bots — noviembre de 2026 (v224)
 
 Pedida por el propietario el 20 de noviembre de 2026. Sustituye como referencia viva a
-[SECURITY_REVIEW_V98](../SECURITY_REVIEW_V98.md) y concreta el plan de [ANTIBOT](../ANTIBOT.md).
+[SECURITY_REVIEW_V98](../historico/SECURITY_REVIEW_V98.md) y concreta el plan de [ANTIBOT](../ANTIBOT.md).
 
 **Método.** Lectura del código de todas las rutas de `app/api` y de `lib/server`; configuración real de Vercel
 (nombres de variables, sin leer valores; cortafuegos activo); `pnpm audit --prod` (0 avisos); y ataques reales con el

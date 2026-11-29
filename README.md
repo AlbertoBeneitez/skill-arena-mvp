@@ -2,7 +2,7 @@
 
 Plataforma web móvil (PWA) de minijuegos de habilidad 1 contra 1, pensada para competir en partidas cortas con resultados verificables.
 
-**Estado: entrenamiento con saldo ficticio.** No hay autenticación real, ni cartera, ni pagos, ni KYC, ni dinero real. Google y Apple se muestran como «próximamente» sin simular el acceso. Antes de activar cualquier competición con dinero hacen falta identidad de producción, PostgreSQL alojado, liquidación en servidor y revisión jurídica (ver `docs/PRODUCTION_ARCHITECTURE_REVIEW.md` y `docs/SECURITY_REVIEW_V98.md`).
+**Estado: entrenamiento con saldo ficticio.** No hay autenticación real, ni cartera, ni pagos, ni KYC, ni dinero real. Google y Apple se muestran como «próximamente» sin simular el acceso. Antes de activar cualquier competición con dinero hacen falta identidad de producción, PostgreSQL alojado, liquidación en servidor y revisión jurídica (ver `docs/PRODUCTION_ARCHITECTURE_REVIEW.md` y `docs/historico/SECURITY_REVIEW_V98.md`).
 
 ## Catálogo
 

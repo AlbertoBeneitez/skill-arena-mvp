@@ -10,7 +10,7 @@ simulates Cartesian gravitational flight, contacts and rolling.49foldout bets
 use European table geometry and accessible48px cells. Shared choiceControl
 and GameActionButton handle suppressed compatibility clicks, scrolling,
 orientation and flight lock without resetting the run or duplicating recording.
-[Rules, golden, tests and native QA](../GALACTIC_ROULETTE_V2.md). V1 preserved.
+[Rules, golden, tests and native QA](../historico/GALACTIC_ROULETTE_V2.md). V1 preserved.
 
 Full deterministic/history suite, typecheck/lint, production build and diff
 checks pass. Native portrait70tosses/9000minor/180s and landscape68/13000/180s;

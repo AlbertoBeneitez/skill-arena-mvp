@@ -15,7 +15,7 @@ disponibilidad y comparación de participantes proceden del servidor.
 Revisión de seguridad: pertenencia/capacidad de sesión, CSRF y bodies acotados,
 reintentos/CAS/trigger de inmutabilidad, servidor fuera del bundle cliente.
 Next16.3.8/source-map-js1.2.2 corregidos y dependencias fijadas; auditoría posterior
-sin avisos conocidos. [Hallazgos y límites](../SECURITY_REVIEW_V98.md).
+sin avisos conocidos. [Hallazgos y límites](../historico/SECURITY_REVIEW_V98.md).
 
 Validación: tests PostgreSQL reales de1000escenarios, races/idempotencia/abandono,
 21prefijos/replay/recuperación; suite determinista histórica, typecheck/lint y build.

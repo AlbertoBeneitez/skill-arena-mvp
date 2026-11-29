@@ -8,7 +8,7 @@ Birds3.0 adds six actual scaffolds with2–4storeys/58bodies and visible remaini
 counts for all three original birds. Supports and decks participate in the same
 fixed-point contact/gravity simulation; twelve pigs are still the goal. No
 parallel replay/seed/lifecycle; append-only adapter preserves V1/V2.
-[Rules and validation](../GALACTIC_BIRDS_V3.md).1000setups, stable openings,
+[Rules and validation](../historico/GALACTIC_BIRDS_V3.md).1000setups, stable openings,
 complete clears/losses/golden/input/server/render tests and full touch sessions
 in both orientations. Typecheck/lint/build and full historical suite required;
 CI/providerReady checked before mobile-test normal fast-forward.

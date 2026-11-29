@@ -176,7 +176,7 @@ characters, logos, fonts or trademarks.
 
 `lib/games.ts` is authoritative for runtime versions and maturity. Current
 validated work and remaining quality/integration limits are maintained in
-[PRODUCT_BACKLOG_STATUS.md](PRODUCT_BACKLOG_STATUS.md); do not infer current
+[PRODUCT_BACKLOG_STATUS.md](historico/PRODUCT_BACKLOG_STATUS.md); do not infer current
 catalogue versions from the historical examples above.
 
 `PRODUCTION-GRADE` remains reserved for games that also pass real-device QA,

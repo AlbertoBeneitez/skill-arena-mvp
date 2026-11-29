@@ -45,7 +45,7 @@ El resultado competitivo sigue verificándose mediante replay server-side a
 
 La mecánica toma inspiración de `iamkun/tower_game` (MIT, Copyright 2018
 BMQB, Inc). No se reutilizan sus assets, audio, interfaz ni marca. Consulta
-`THIRD_PARTY_NOTICES.md` y `docs/TOWER_DROP_V2.md` para la procedencia y
+`THIRD_PARTY_NOTICES.md` y `docs/historico/TOWER_DROP_V2.md` para la procedencia y
 separación entre mecánica MIT y código propio.
 
 

@@ -124,7 +124,7 @@ New product additions from the latest owner request:
 
 Current completed units: 2048 retirement (v19); shared client lifecycle and Alien/Solitaire space visuals (v20); Stack V3 perpendicular geometry (v21); Tower V3 swing (v22); Jet V2 windows/lives (v23); Serpent wrap/core (v24); River V1 motion (v25); Orb launch bug (v26); River V2 novice opening/progression (v27); Pulse retirement (v28); Tower composition and Jet terminal feedback (v29); Stack camera/shadows/axis clarity (v30); honest global net-profit ranking preparation (v31); Orb V1 authoritative core, sector progression, original presentation and touch regression (v32). These are unit completions, not blanket claims that every game is commercially frozen.
 
-The current completion/partial-work ledger is [PRODUCT_BACKLOG_STATUS.md](PRODUCT_BACKLOG_STATUS.md).
+The current completion/partial-work ledger is [PRODUCT_BACKLOG_STATUS.md](historico/PRODUCT_BACKLOG_STATUS.md).
 It includes the validated v33–v52 units without repeating their implementation
 records here. Sky Hop Y1–Y3 are implemented in v44 with a new integer core,
 server replay, bounded progressive platforms, checkpoints and touch QA.
@@ -402,7 +402,7 @@ sigue abierta según el ledger, no se considera cerrada por estos checkpoints.
 Checkpoint v87: River4.0 genera filas sin meta65 ni resets; progresión suave,
 velocidades/separaciones variables y alcance máximo verificado al terminal.
 V1–V3 reproducibles; mantiene límite técnico de seis minutos. Validación y QA
-en [RIVER_DASH_V4.md](RIVER_DASH_V4.md). Pendientes de esta solicitud: integración
+en [RIVER_DASH_V4.md](historico/RIVER_DASH_V4.md). Pendientes de esta solicitud: integración
 Mine pública/durable con estado privado y las16imágenes todavía no recibidas.
 
 Checkpoint v88: integración opcional Mine privado2.0→PostgreSQL→catálogo, sin
@@ -456,7 +456,7 @@ y tapete plegable es la siguiente unidad de la solicitud.
 Checkpoint v94: Roulette2.0/protocolo2 con lanzamiento cartesiano desde la suelta
 del dedo, gravedad/contactos/rodadura y captura determinista, no órbita
 prefijada. Tapete plegable49apuestas, incluyendo columnas, áreas48px y gesto
-fiable; V1/core/golden/adaptador intactos. [Evidencia](GALACTIC_ROULETTE_V2.md).
+fiable; V1/core/golden/adaptador intactos. [Evidencia](historico/GALACTIC_ROULETTE_V2.md).
 La solicitud de cinco puntos queda implementada y validada localmente entre
 v92–v94. Vercel confirmó posteriormente previews Ready para v92 y v93;
 mobile-test avanzó por fast-forward a v93. v94 sigue esperando evento de
@@ -504,7 +504,7 @@ orientaciones pasan; sin cambiar el tick de activación táctil ni los cores.
 
 Revisión Alien/Sky/River sobre v100: mejora de lectura de peligros, apoyos y
 respuesta visual, River con controles separados del canvas. Cores y replays
-preservados. Evidencia y límites en [ALIEN_SKY_RIVER_POLISH.md](ALIEN_SKY_RIVER_POLISH.md).
+preservados. Evidencia y límites en [ALIEN_SKY_RIVER_POLISH.md](historico/ALIEN_SKY_RIVER_POLISH.md).
 No cierra las evoluciones de reglas pendientes del ledger.
 
 ## v100-mobile · preparación de lanzamiento (23-oct-2026)
@@ -1516,3 +1516,12 @@ Detalle: [releases/v125-saturn.md](releases/v125-saturn.md).
 - [x] Volver desde «Enviar juego» (historial y botón) y logo al inicio de la pestaña.
 - [x] Botón «Enviar juego» retro en menta (opción D).
 - [x] Guías `.md` y `AGENTS.md` en el kit de estudios.
+
+## v234-saturn · Código menos frágil y documentación (29-nov-2026)
+
+- [x] Comprobación visual (`pnpm qa:visual`).
+- [x] Hoja de estilos depurada (`pnpm css:prune`), sin cambiar el aspecto.
+- [x] `DemoApp` dividido en `components/app/`.
+- [x] Índice de documentación, `historico/` y comprobación de la documentación en `pnpm lint`.
+- [ ] Seguir dividiendo `DemoApp` (pantalla de partida, grupos locales, carga y guardado).
+- [ ] Juntar los dos cambios de `main` (#11 y tareas del 15-nov) antes de lanzar a producción.

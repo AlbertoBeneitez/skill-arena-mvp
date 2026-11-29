@@ -1,10 +1,13 @@
 # Estado actual — Galactic Games
 
-Fuente única del estado del producto. Prevalece sobre `PRODUCT_BACKLOG_STATUS.md`
-(congelado en v98) y sobre las notas de versión antiguas. Cada pull request que
-cambie algo de lo que aparece aquí lo actualiza.
+Fuente única del estado del producto. Prevalece sobre los documentos antiguos de
+[historico/](historico/) y sobre las notas de versión antiguas. Cada pull request que
+cambie algo de lo que aparece aquí lo actualiza; `pnpm lint` comprueba con
+`scripts/verify-docs.mjs` que el catálogo, la última migración, las notas de la versión
+y los enlaces sigan cuadrando con el código. Índice de toda la documentación:
+[README.md](README.md).
 
-Actualizado: 27 de noviembre de 2026 · base `mobile-test` en **v232-saturn** (app 2.32), subida por orden expresa del propietario (27-nov); contiene v228 a v231.
+Actualizado: 29 de noviembre de 2026 · `mobile-test` = **v232-saturn** (app 2.32) más las copias locales de Windows (#12, otra sesión). En sus ramas, sin subir: **v233-saturn** (ranking de saldo ficticio por juego, dinero de los duelos en el servidor, migración 021) y **v234-saturn** (app 2.34: comprobación visual, hoja de estilos depurada, `DemoApp` dividido y esta documentación). Comprobado en Vercel el 29-nov: la web es pública (sin protección de inicio de sesión de Vercel).
 
 > **Traspaso (21-nov):** dónde se quedó el trabajo, respuestas y decisiones pendientes en [TRASPASO.md](TRASPASO.md).
 >
@@ -16,9 +19,8 @@ Actualizado: 27 de noviembre de 2026 · base `mobile-test` en **v232-saturn** (a
 principio de `CATALOG_ORDER` con una fila en `GAME_SHELF` (y, si se quiere, la fila `casino` en `CatalogShelf`,
 `CATALOG_SHELVES`, `SHELF_ACCENTS` y `PROPOSAL_SHELVES`). Todo lo demás sigue en su sitio.
 
-13 juegos visibles: 11 verificados por replay en servidor y 2 integrados con
-resultado aún no verificado de extremo a extremo. Roulette está oculta desde v152
-(registro, núcleos, verificadores y portada se conservan; ver abajo).
+14 juegos visibles: 12 verificados por replay en servidor (Roulette, de azar, nunca por
+dinero) y 2 integrados con resultado aún no verificado de extremo a extremo.
 
 | id interno | Nombre visible | Versión | Estado |
 | --- | --- | --- | --- |
@@ -30,7 +32,7 @@ resultado aún no verificado de extremo a extremo. Roulette está oculta desde v
 | stack-shift | Stack Shift | 4.0.0 | VERIFIED |
 | orb-burst | Orb Burst (puntúa burbujas eliminadas) | 8.0.0 | VERIFIED |
 | precision-stack | Stack | 4.0.0 | VERIFIED |
-| reaction-test | Shot Gallery | 13.0.0 | VERIFIED |
+| reaction-test | Shot Gallery | 14.0.0 | VERIFIED |
 | pinball | Pinball | 14.0.0 | VERIFIED |
 | bowling | Bowling | 3.0.0 | VERIFIED |
 | corner-sudoku | Galoku | 4.0.0 | VERIFIED |
@@ -44,18 +46,18 @@ para replay). Fuente de verdad: `lib/games.ts`.
 
 | Pieza | Estado |
 | --- | --- |
-| Producción (`skill-arena-mvp.vercel.app`) | Sirve `main` del 29 de septiembre (demo inicial). Decidido el 12 de noviembre: `main` es producción y `mobile-test` el banco de pruebas; `main` es antecesor directo de `mobile-test`, así que lanzar es un avance normal. Toda la web (también producción) pide iniciar sesión en Vercel |
-| Vistas previas | Cada push a `mobile-test` y `vNN-saturn`; protegidas por inicio de sesión de Vercel |
+| Producción (`skill-arena-mvp.vercel.app`) | Sirve `main`: la demo del 29 de septiembre más dos pull requests que el propietario fusionó en `main` (#11 especificación e integridad de juegos, 21-nov; tareas de copia diaria y salud, 15-nov). **`main` ya no es antecesor de `mobile-test`**: lanzar a producción exige juntar antes esos dos cambios (los conflictos están en archivos de la demo antigua, como `DemoApp.tsx`) |
+| Vistas previas | Solo compilan `mobile-test` y `main` (`vercel.json`, desde v229). Públicas: la protección de Vercel está desactivada (comprobado el 29-nov) |
 | Node | 24 (`.nvmrc`, Vercel). La CI repite el determinismo en Node 22 |
-| Variables en Vercel | `MATCH_SIGNING_SECRET` y `ALLOW_LEGACY_STATELESS_TRAINING` en producción y preview; `DATABASE_URL` y `DATABASE_*` de Neon (sensibles) desde el 12 de noviembre |
+| Variables en Vercel | Production y Preview: `AUTH_SECRET`, `AUTH_GOOGLE_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_SECRET`, `MATCH_SIGNING_SECRET`, `ALLOW_LEGACY_STATELESS_TRAINING` y `DATABASE_URL` / `DATABASE_*` de Neon (sensibles). Solo Production: `AUTH_URL`. **Falta** `ALLOW_PERSISTED_MATCH_TRAINING`: sin ella no hay duelos ni partidas de grupo entre personas (comprobado el 29-nov) |
 | Repositorio | **Público** en GitHub. Historial revisado el 13 de noviembre: sin claves reales |
 | Cortafuegos | Vercel Firewall: dos límites de peticiones (configuración versión 4, `docs/security/vercel-firewall.json`). El aviso de mantenimiento es automático en la app |
 | Copias de la base | Diaria en GitHub Actions, cifrada con `age`, 30 días (desde el 16 de noviembre). Desde el 27 de noviembre, `ops/windows/copias-locales.ps1` las trae al ordenador del propietario y a su disco externo: 30 diarias y la primera de cada mes sin límite hasta fijar el plazo legal. Instalación aplazada por el propietario (29 de noviembre) hasta decidir el proveedor de base de datos; lo mismo para pasar la copia a cada 4 horas (`docs/GUIA_COPIAS_LOCALES_Y_SCALEWAY.pdf`). Copia externa en Scaleway diseñada, no implementada |
 | Recepción de juegos de estudios | Cerrada (falta `STUDIO_UPLOADS_OPEN=1`) hasta exigir inicio de sesión o anti-bots |
-| PostgreSQL alojado | **Neon** (elegido el 12 de noviembre), proyecto `galactic-games` en Frankfurt (AWS eu-central-1), plan gratis, creado desde Vercel › Storage. `DATABASE_URL` en Production y Preview (sensible; la puso la integración, nadie la ha copiado). Migraciones 001–006 aplicadas por el propietario el 12 de noviembre con `db/setup/001-006-nueva-base.sql` en el editor SQL de Neon; desde v192 las migraciones se aplican solas al arrancar el servidor (`instrumentation.ts`, solo las que añaden, todas o ninguna) y `/api/health` dice cuál es la última (`schema`). Funciones de Vercel en `fra1` (`vercel.json`). Encendido solo lo que no tiene interruptor propio: la recepción de juegos de estudios. Partidas públicas (`ALLOW_PERSISTED_MATCH_TRAINING`), ranking real (`RANKING_READ_MODEL_READY`), autoridad de comandos (`COMMAND_AUTHORITY_READY`) y entrenamiento oculto siguen apagados; antes de encenderlos, aceptar en código el `sslmode` de Neon, porque hoy se exige `verify-full` |
-| Identidad | Cookie anónima y perfil local. Inicio de sesión con Google, Apple, X, Discord y Microsoft activado en el código (v122); cada proveedor se enciende al poner sus credenciales en Vercel (`docs/AUTH_PROVIDERS.md`). Hoy no hay ninguna |
-| Saldo y premios | Ficticios, calculados en el navegador (`localStorage`) |
-| CI | `build-v4.yml` (typecheck, determinismo, PostgreSQL, build, smoke móvil), CodeQL, Dependabot. Dependabot y el CodeQL semanal leen `main`, que aún no tiene `.github/`, así que no se ejecutan. El flujo antiguo «Sync Mobile Test» (forzaba `mobile-test`) se desactivó el 29 de octubre |
+| PostgreSQL alojado | **Neon** (elegido el 12 de noviembre), proyecto `galactic-games` en Frankfurt (AWS eu-central-1), plan gratis, creado desde Vercel › Storage. `DATABASE_URL` en Production y Preview (sensible; la puso la integración, nadie la ha copiado). Migraciones 001–006 aplicadas por el propietario el 12 de noviembre con `db/setup/001-006-nueva-base.sql` en el editor SQL de Neon; desde v192 las migraciones se aplican solas al arrancar el servidor (`instrumentation.ts`, solo las que añaden, todas o ninguna) y `/api/health` dice cuál es la última (`schema`). Aplicada en Neon: la **020** (avisos, con v232; comprobado el 27-nov). En las ramas: la **021** (dinero de los duelos y resultados por juego, v233), que se aplicará sola al subir. La **019** es de la rama de otra sesión (`feat/reloj-partidas-ocultas`). Desde v233 el migrador acepta cambiar restricciones de las tablas de cuentas y dinero (decisión del propietario, 28-nov); sigue sin borrar tablas, columnas ni filas Funciones de Vercel en `fra1` (`vercel.json`). Encendido solo lo que no tiene interruptor propio: la recepción de juegos de estudios. Partidas públicas (`ALLOW_PERSISTED_MATCH_TRAINING`), ranking real (`RANKING_READ_MODEL_READY`), autoridad de comandos (`COMMAND_AUTHORITY_READY`) y entrenamiento oculto siguen apagados; antes de encenderlos, aceptar en código el `sslmode` de Neon, porque hoy se exige `verify-full` |
+| Identidad | Entrar con Google: credenciales puestas en Production y Preview (cliente en modo Pruebas: solo entran los correos añadidos como usuarios de prueba). X, Discord y Microsoft en el código, apagados sin credenciales; Apple oculto (v226). Sin cuenta: cookie anónima y perfil en el dispositivo |
+| Saldo y premios | Ficticios. Con cuenta, en el servidor: libro de partida doble (competiciones de grupo desde v193; duelos con entrada desde v233, con bote propio por duelo). Sin cuenta, en el navegador (`localStorage`) |
+| CI | `build-v4.yml` (typecheck, determinismo, PostgreSQL, build, smoke móvil), CodeQL, Dependabot. `main` ya tiene `.github/` desde #11 y las tareas de copia y salud desde el 15-nov. Desde v234: `pnpm lint` incluye la comprobación de la documentación y `pnpm qa:visual` compara capturas de 15 pantallas en 3 tamaños. El flujo antiguo «Sync Mobile Test» (forzaba `mobile-test`) se desactivó el 29 de octubre |
 
 ## Decisiones del propietario
 
@@ -94,6 +96,7 @@ para replay). Fuente de verdad: `lib/games.ts`.
   - nada puede solaparse en ningún momento: los botones van fuera del tablero y `scripts/qa-overlap.cjs` lo comprueba.
 - [x] **Ruleta V16 y bordes (1 de noviembre, v136):** la bola se lanza de verdad desde el lanzador y entra con su velocidad (sin círculo forzado ni velocidad mínima); bordes de tarjeta con un color por categoría.
 - [x] **Pinball V9 (1 de noviembre, v137):** bloqueo y multibola de tres bolas, jackpots crecientes, súper jackpot y modos de 20 s.
+- [x] **Código menos frágil y documentación al día (29 de noviembre, v234, app 2.34, en su rama):** comprobación visual de 15 pantallas en 3 tamaños, hoja de estilos de 9.428 a 4.306 líneas sin cambiar el aspecto, `DemoApp` dividido, índice de documentación, `historico/` y comprobación de la documentación en `pnpm lint`. [Notas](releases/v234-saturn.md).
 - [x] **Ranking de saldo ficticio por juego y foto del avatar centrada (28 de noviembre, v233, en su rama):** pestaña Ranking en Dinero real / Saldo ficticio / Juegos; los duelos con entrada mueven el saldo ficticio en el servidor (migración 021) y, con las competiciones, alimentan el ranking por juego. Además: volver desde «Enviar juego», el logo lleva al inicio de la pestaña, botón «Enviar juego» retro en menta y guías `.md` en el kit. [Notas](releases/v233-saturn.md).
 - [x] **Avatar centrado y un solo color de acción (27 de noviembre, v232):** cuadrícula de avatares centrada, menta como único color de acción (dorado solo para dinero) y fundido sutil entre pantallas. [Notas](releases/v232-saturn.md).
 - [x] **Reglas de competición con entrada (27 de noviembre, v231, solo documentación):** misma semilla para todos, sin juegos de azar (solo Roulette; el Slot V4 no es de azar), desempates por habilidad y reglas visibles antes de pagar. En `AGENTS.md`.

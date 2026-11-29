@@ -6,7 +6,7 @@ Brick2.0 conserva V1/core/protocolo/golden/verificador como archivo append-only.
 Un muro69bloques, sin sectores/reemplazos/pausas/resets. Apertura plana; profundidad
 con explosivos, blindaje y movimiento. Velocidad y pala progresan por avance.
 Acelerador táctil mantenido3/2, release/cancel/blur registrados en protocolo2.
-Alcance=destruidos únicos; UI sin score crudo. Detalle: [reglas](../BRICK_RELAY_V2.md).
+Alcance=destruidos únicos; UI sin score crudo. Detalle: [reglas](../historico/BRICK_RELAY_V2.md).
 
 QA encontró y corrigió un fallo real: el último destino de arrastre se descartaba
 si caía dentro del cooldown. Opt-in usa el slot de destino coalescido existente;

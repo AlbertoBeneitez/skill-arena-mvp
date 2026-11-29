@@ -4,7 +4,7 @@ Base: v109-saturn (d99fb97).
 
 ## Nuevo juego: Sudoku Esquina (`corner-sudoku@1.0.0`, verificado por replay)
 - Dos lados de un sudoku, los 5 cuadrados de la fila de arriba y de la columna de la izquierda, girados 45°: la esquina arriba en el centro (algo por encima de la mitad) y un brazo bajando a cada lado. Los números se leen derechos.
-- Cada cuadrado, cada fila de arriba y cada columna de la izquierda llevan del 1 al 9. Hay 5 sudokus por partida, con solución única y menos pistas en cada uno. Ver `docs/CORNER_SUDOKU_V1.md`.
+- Cada cuadrado, cada fila de arriba y cada columna de la izquierda llevan del 1 al 9. Hay 5 sudokus por partida, con solución única y menos pistas en cada uno. Ver `docs/historico/CORNER_SUDOKU_V1.md`.
 - Toca una casilla y luego un número, o al revés. El número correcto queda fijo; el erróneo se rechaza y resta puntos. Los números ya completos se apagan en el teclado.
 
 ## Ligas por niveles (versión demo, rivales simulados)

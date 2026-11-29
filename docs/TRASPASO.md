@@ -1,4 +1,4 @@
-# Traspaso de trabajo (21-nov-2026) — para la siguiente sesión o cuenta
+# Traspaso de trabajo (actualizado el 29-nov-2026) — para la siguiente sesión o cuenta
 
 Léelo después de `docs/STATE.md`. Cuenta dónde se quedó el trabajo, qué está decidido y qué falta.
 
@@ -6,9 +6,8 @@ Léelo después de `docs/STATE.md`. Cuenta dónde se quedó el trabajo, qué est
 
 | Qué | Dónde |
 |---|---|
-| App en el móvil | `mobile-test` = **v232-saturn** (app 2.32, contiene v228–v231), subida el 27-nov por orden del propietario. Solo se sube con orden expresa suya |
-| Siguiente | **v233-saturn** (app 2.33) en su rama, sin subir: foto del avatar centrada, ranking de saldo ficticio por juego y duelos con entrada en el servidor (migración 021). Ver [releases/v233-saturn.md](releases/v233-saturn.md) |
-| Último trabajo | Rama **v227-saturn**: seguridad fase 0 (C2, A1, A2, B1), simulador en GitHub Actions, propuesta de logo y estética retro |
+| App en el móvil | `mobile-test` = **v232-saturn** (app 2.32) más las copias locales de Windows (#12). Solo se sube con orden expresa del propietario |
+| Siguiente | **v234-saturn** (app 2.34, contiene v233 y `mobile-test`), en su rama, sin subir: ranking de saldo ficticio por juego, dinero de los duelos en el servidor (migración 021), «Enviar juego» con vuelta atrás, guías del kit, comprobación visual, hoja de estilos depurada, `DemoApp` dividido y documentación al día. Notas: [v233](releases/v233-saturn.md), [v234](releases/v234-saturn.md) |
 | Servicios a contratar | **[Documento vivo en Claude](https://claude.ai/artifact/BWap6G5AZ3i6ioQiF9wuPP)** (decisión del propietario; copia en [SERVICIOS_A_CONTRATAR.md](SERVICIOS_A_CONTRATAR.md)) |
 | Simulador de bots | `scripts/sim/` y `.github/workflows/sim-bots.yml` — guía en [SIMULADOR_BOTS.md](SIMULADOR_BOTS.md) |
 | Revisión de seguridad | [security/REVISION_2026-11.md](security/REVISION_2026-11.md) (lo arreglado en v227 está marcado) |
@@ -17,6 +16,19 @@ Léelo después de `docs/STATE.md`. Cuenta dónde se quedó el trabajo, qué est
 
 Para retomar el simulador en una máquina nueva: crear la base `skill_arena_sim`, `pnpm build`, arrancar
 `scripts/sim/start-server.sh` y lanzar `pnpm sim` (ver la guía). Los informes quedan en `sim-reports/` (fuera de git).
+
+## Para la beta con 5 amigos (revisión del 29-nov)
+
+1. **Juego online en Vercel:** hoy no hay duelos ni partidas de grupo entre personas: falta
+   `ALLOW_PERSISTED_MATCH_TRAINING=1` y `lib/server/publicMatchHttp.ts` exige `sslmode=verify-full`, que el enlace de
+   Neon no trae. Arreglarlo en código sin bajar la seguridad, probar con bots en local y que el propietario ponga la
+   variable.
+2. **Entrar con Google:** el cliente está en modo Pruebas; el propietario añade los 5 correos y la dirección de
+   retorno de la URL de la beta.
+3. **Privacidad:** falta la identidad del responsable y un correo de contacto.
+4. **`main`:** tiene dos cambios que `mobile-test` no tiene (#11 y las tareas del 15-nov); juntarlos antes de lanzar a
+   producción.
+5. **Vercel Pro:** decisión del propietario el 12-dic (no cancelar antes).
 
 ## Siguiente trabajo (21-nov), en orden
 

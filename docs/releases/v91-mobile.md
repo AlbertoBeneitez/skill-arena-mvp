@@ -9,7 +9,7 @@ point/shield rewards. Optional recovery replaces automatic band healing.
 Terminal scoring prevents target-driven early finish. V1/V2 remain reproducible;
 registry and append-only adapter use the existing competitive pipeline.
 
-[Rules, golden and browser evidence](../STAR_PHALANX_V3.md). Native full wins
+[Rules, golden and browser evidence](../historico/STAR_PHALANX_V3.md). Native full wins
 and defeats/restarts in both orientations; cancellation, blur and mid-game
 rotation; no console errors. Full deterministic/history suite, typecheck/lint,
 production build and diff checks pass. Exact CI/Vercel HEAD must pass before
