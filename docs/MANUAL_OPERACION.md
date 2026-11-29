@@ -11,7 +11,7 @@ Actualizado: 27 de noviembre de 2026 (copias locales en Windows). Las tareas que
 | Código | GitHub, `AlbertoBeneitez/skill-arena-mvp`. **Público**: cualquiera puede leerlo, nadie puede cambiarlo sin tu permiso | Tú |
 | App | Vercel, equipo «Skill Arena», proyecto `skill-arena-mvp`. Servidores en Frankfurt | Tú |
 | Base de datos | Neon, proyecto `galactic-games`, Frankfurt. Se abre desde Vercel › Storage › galactic-games › Open in Neon | Tú (a través de Vercel) |
-| Copias de la base | GitHub › Actions › «Copia de la base de datos», cada día, cifradas con tu clave `age`, 30 días | Solo quien tenga tu clave privada |
+| Copias de la base | GitHub › Actions › «Copia de la base de datos», cada 4 horas (cada día hasta que `main` reciba este cambio), cifradas con tu clave `age`, 30 días | Solo quien tenga tu clave privada |
 | Copias locales | Tu ordenador (`%USERPROFILE%\GalacticGames\Copias`) y tu disco externo marcado: 30 diarias y la primera de cada mes, sin límite. Las trae sola la tarea «Galactic Games - Copias locales» (`ops/windows/`) | Solo quien tenga tu clave privada |
 | Cortafuegos | Vercel › Firewall: dos límites de peticiones (abajo) | Tú |
 
@@ -86,7 +86,7 @@ Reglas:
 
 ## 6. Avisos
 
-- Si falla la copia diaria o la comprobación de salud (cada 3 horas, `/api/health`), GitHub te envía un correo.
+- Si falla la copia de la base o la comprobación de salud (cada 3 horas, `/api/health`), GitHub te envía un correo.
 - Si las copias locales no llegan (más de 48 horas sin copia nueva, error de descarga, copia dañada) o llevas más de 7
   días sin conectar el disco externo, Windows te muestra un aviso. Detalle en `Copias\registro.log`. Instalación y uso:
   `docs/GUIA_COPIAS_LOCALES_Y_SCALEWAY.pdf`.
