@@ -1540,3 +1540,11 @@ Detalle: [releases/v125-saturn.md](releases/v125-saturn.md).
 - [x] Selector de entrada en Juegos y regla antes de jugar.
 - [x] Entrada por partida (corrige la ruleta con entrada elegida).
 - [ ] Lo que depende del propietario: ver `docs/PENDIENTES.md`.
+
+## v237-saturn · Juegos de la beta (29-nov-2026)
+
+- [x] Todos los juegos en la beta (propietario).
+- [x] Solitaire 1.0.0 y Mine Grid 2.0.0 verificados con comandos en el servidor (ramas del 22-nov + pantallas).
+- [x] Revisión de los 14 juegos (`docs/REVISION_JUEGOS_BETA.md`); marcador y Mine Grid arreglados.
+- [ ] Jugar los grupos online desde la app, con el mismo escenario por partida y sin sorteo como desempate.
+- [ ] Lo que solo se ve jugando: lista en la revisión.

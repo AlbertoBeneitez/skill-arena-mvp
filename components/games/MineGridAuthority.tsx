@@ -7,6 +7,8 @@ import { mineAction } from "@/lib/verified/mineGridProtocol.v1";
 import type { MinePublicViewV2 } from "@/lib/verified/mineGridProtocol.v2";
 import { gameTone, haptic } from "@/lib/gameFeedback";
 import { t as tx, useI18n } from "@/lib/i18n";
+import SegmentDigits, { SegmentGlowFilter } from "../SegmentDigits";
+import GameScoreboard from "../GameScoreboard";
 export default function MineGridAuthority(props: GameRuntimeProps & { transport: "training" | "match" }) {
   useI18n();
   const paired = props.transport === "match";
@@ -96,58 +98,50 @@ export default function MineGridAuthority(props: GameRuntimeProps & { transport:
   };
   if (phase === "unavailable")
     return (
-      <div className="hiddenMineEmpty">
+      <div className="detGameSurface mineGridGame hiddenMineEmpty">
         <h2>{tx("mine.unavailable")}</h2>
       </div>
     );
   if (phase === "error")
     return (
-      <div className="hiddenMineEmpty" role="alert">
+      <div className="detGameSurface mineGridGame hiddenMineEmpty" role="alert">
         <h2>{tx("mine.recoverError")}</h2>
-
       </div>
     );
   if (!session)
     return (
-      <div className="hiddenMineEmpty" role="status">
+      <div className="detGameSurface mineGridGame hiddenMineEmpty" role="status">
         {tx("mine.preparing")}
       </div>
     );
+  // v237 · Same look as the earlier local field (scoreboard, glowing digits, OPEN/FLAG keys); the state is the
+  // server's public view. No instruction text: the golden start cell is the only cue.
   const view = session.view,
-    busy = phase === "sending";
+    busy = phase === "sending",
+    running = session.status === "running",
+    flags = view.flagged.filter(Boolean).length,
+    lost = session.status === "failed";
   return (
-    <div className="mineAuthoritySurface">
-      <div className="mineAuthorityHud">
-        <strong>{view.reach} CASILLAS</strong>
-        <span>ESCUDOS {view.lives}</span>
-      </div>
-      <div className="mineAuthorityBoardViewport">
-        <div
-          className="mineAuthorityBoard"
-          style={{
-            minWidth: view.cols * 44 + (view.cols - 1) * 4,
-            gridTemplateColumns: `repeat(${view.cols},1fr)`,
-          }}
-          aria-label={tx("mine.field")}
-          aria-busy={busy}
-        >
-          {view.cells.map((value, index) => (
+    <div className="detGameSurface mineGridGame mineGridAdvanced mineGridDigital" aria-label="Mine Grid" aria-busy={busy}>
+      <GameScoreboard className="mineScoreboard" cells={[
+        { label: tx("hud.points"), value: String(session.score), main: true },
+        { label: tx("hud.mines"), value: String(Math.max(0, view.mines - flags)) },
+        { label: tx("hud.lives"), value: "♥".repeat(Math.max(0, view.lives)) || "0", alert: view.lives <= 1 },
+      ]} />
+      <svg className="mineSegDefs" width="0" height="0" aria-hidden="true" focusable="false"><defs><SegmentGlowFilter id="mineSegGlow" /></defs></svg>
+      <div className="mineGridBoard" style={{ gridTemplateColumns: `repeat(${view.cols}, 1fr)` }} aria-label={tx("mine.field")}>
+        {view.cells.map((value, index) => {
+          const open = value !== null, isFlagged = view.flagged[index], isStart = !view.started && index === view.startIndex;
+          return (
             <button
               key={index}
               type="button"
               data-index={index}
-              data-clue={value}
-              className={`mineAuthorityCell ${value !== null ? "open" : ""} ${value === -1 ? "bomb" : ""} ${view.flagged[index] ? "flagged" : ""} ${!view.started && index === view.startIndex ? "opening" : ""}`}
-              disabled={
-                busy ||
-                session.status !== "running" ||
-                value !== null ||
-                (!view.started && index !== view.startIndex) ||
-                (!flagMode && view.flagged[index])
-              }
-              aria-label={value === null ? tx("mine.cellHidden", { n: index + 1 }) : value === -1 ? tx("mine.cellMine", { n: index + 1 }) : tx("mine.cellValue", { n: index + 1, v: value })}
+              className={`mineCell ${open ? "open" : ""} ${value === -1 ? "mine hit" : ""} ${isStart ? "startCell" : ""} ${isFlagged ? "flagged" : ""}`}
+              disabled={busy || !running || open || (!view.started && !isStart) || (!flagMode && isFlagged)}
+              aria-label={isStart ? tx("mine.start") : value === null ? (isFlagged ? tx("mine.flagged") : tx("mine.cellHidden", { n: index + 1 })) : value === -1 ? tx("mine.cellMine", { n: index + 1 }) : tx("mine.cellValue", { n: index + 1, v: value })}
               onPointerDown={() => {
-                if (!view.started || busy || session.status !== "running" || value !== null) return;
+                if (!view.started || busy || !running || open) return;
                 if (hold.current) window.clearTimeout(hold.current.timer);
                 const h = { index, fired: false, timer: 0 };
                 h.timer = window.setTimeout(() => {
@@ -158,56 +152,38 @@ export default function MineGridAuthority(props: GameRuntimeProps & { transport:
                 hold.current = h;
               }}
               onPointerUp={() => hold.current && window.clearTimeout(hold.current.timer)}
-              onPointerLeave={() => {
-                if (hold.current && !hold.current.fired) window.clearTimeout(hold.current.timer);
-              }}
+              onPointerLeave={() => { if (hold.current && !hold.current.fired) window.clearTimeout(hold.current.timer); }}
+              onPointerCancel={() => { if (hold.current && !hold.current.fired) window.clearTimeout(hold.current.timer); }}
               onContextMenu={(event) => event.preventDefault()}
               onClick={() => {
-                if (hold.current?.fired && hold.current.index === index) {
-                  hold.current = null;
-                  return;
-                }
+                if (hold.current?.fired && hold.current.index === index) { hold.current = null; return; }
                 void send(mineAction(flagMode ? "FLAG" : "OPEN", index));
               }}
             >
-              {value === -1
-                ? "✦"
-                : view.flagged[index]
-                  ? "⚑"
-                  : value !== null
-                    ? value || ""
-                    : !view.started && index === view.startIndex
-                      ? "●"
-                      : ""}
+              {isFlagged && !open
+                ? <svg className="mineFlagIcon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 17V3" /><path d="M6.5 3.5h8.5l-2.4 3.2 2.4 3.3H6.5z" /></svg>
+                : value === -1
+                  ? <svg className="mineBombIcon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="4.6" /><path d="M10 1.8v3M10 15.2v3M1.8 10h3M15.2 10h3M4.2 4.2l2.1 2.1M13.7 13.7l2.1 2.1M4.2 15.8l2.1-2.1M13.7 6.3l2.1-2.1" /></svg>
+                  : value ? <SegmentDigits value={String(value)} filterId="mineSegGlow" ghost={false} className={`mineN mineN${value}`} />
+                    : isStart ? <i className="mineStartDot" aria-hidden="true" /> : ""}
             </button>
-          ))}
-        </div>
+          );
+        })}
       </div>
-      <div className="mineAuthorityModes">
-        <button
-          type="button"
-          aria-pressed={!flagMode}
-          onClick={() => setFlagMode(false)}
-        >
-          {tx("mine.open")}
-        </button>
-        <button
-          type="button"
-          aria-pressed={flagMode}
-          disabled={!view.started}
-          onClick={() => setFlagMode(true)}
-        >
-          {tx("mine.flag")}
-        </button>
+      <div className="mineModeControl">
+        {lost && !dismissed ? (
+          <button type="button" className="active" onClick={finishNow} disabled={paired && !result}>{tx("mine.seeResult")}</button>
+        ) : view.started ? (
+          <>
+            <button type="button" className={!flagMode ? "active" : ""} aria-pressed={!flagMode} onClick={() => setFlagMode(false)}>
+              <i className="mineLed" aria-hidden="true" />{tx("mine.open")}
+            </button>
+            <button type="button" className={flagMode ? "active" : ""} aria-pressed={flagMode} onClick={() => setFlagMode(true)}>
+              <i className="mineLed" aria-hidden="true" />{tx("mine.flag")}
+            </button>
+          </>
+        ) : null}
       </div>
-      {session.status === "failed" && !dismissed ? (
-        <div className="mineAuthorityModes">
-          <button type="button" aria-pressed="true" onClick={finishNow} disabled={paired && !result}>
-            {tx("mine.seeResult")}
-          </button>
-        </div>
-      ) : null}
-      <p className="mineAuthorityDemo">{tx("mine.serverResult")}</p>
     </div>
   );
 }

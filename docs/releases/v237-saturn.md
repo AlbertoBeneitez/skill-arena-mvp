@@ -25,3 +25,8 @@ verifican ya, juntando las ramas de otra sesión.
   `ALLOW_HIDDEN_MATCHES=1`.
 - **CI:** la prueba móvil de todos los juegos fallaba desde v235 porque buscaba «Iniciar sesión»; ahora entra con
   «Entrar sin cuenta».
+- **Revisión de los 14 juegos** para la beta: [REVISION_JUEGOS_BETA.md](../REVISION_JUEGOS_BETA.md). Arreglado: el
+  marcador cortaba «Tiempo» en Slot y Galoku (las casillas crecen con su contenido); Mine Grid contra el servidor con
+  el mismo aspecto que antes y sin texto de instrucciones.
+- **Hallazgo:** los grupos online no se pueden jugar todavía («llega en la próxima versión» desde v204); al hacerlo,
+  mismo escenario para todos y sin sorteo como último desempate. Anotado en [PENDIENTES.md](../PENDIENTES.md).

@@ -3697,7 +3697,8 @@ main.appShell:has(> .gameScreen), main.appShell:has(.gameScreen) { padding-botto
   font: inherit; letter-spacing: 0; color: #e8f0fb;
 }
 .gxScoreCell {
-  position: relative; flex: 1 1 0; min-width: 0;
+  /* v237: the cell grows from its content, so a short label ("Tiempo") is no longer cut when its value is wide. */
+  position: relative; flex: 1 1 auto; min-width: 0;
   /* v162: the label on the left, its number on the right and larger, on one line. */
   display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 5px; padding: 0 10px;
 }

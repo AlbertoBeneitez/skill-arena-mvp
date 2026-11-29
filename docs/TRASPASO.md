@@ -18,7 +18,7 @@ Para retomar el simulador en una máquina nueva: crear la base `skill_arena_sim`
 
 ## Para la beta con 5 amigos (revisión del 29-nov)
 
-La lista viva con los pasos exactos está en [PENDIENTES.md](PENDIENTES.md); el punto 1 de abajo (SSL) quedó resuelto en v236.
+La lista viva con los pasos exactos está en [PENDIENTES.md](PENDIENTES.md); el punto 1 de abajo (SSL) quedó resuelto en v236. La revisión de juegos (v237) está en [REVISION_JUEGOS_BETA.md](REVISION_JUEGOS_BETA.md); lo siguiente es jugar los grupos online.
 
 1. **Juego online en Vercel:** hoy no hay duelos ni partidas de grupo entre personas: falta
    `ALLOW_PERSISTED_MATCH_TRAINING=1` y `lib/server/publicMatchHttp.ts` exige `sslmode=verify-full`, que el enlace de
