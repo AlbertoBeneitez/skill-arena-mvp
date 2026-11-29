@@ -6,8 +6,7 @@ Léelo después de `docs/STATE.md`. Cuenta dónde se quedó el trabajo, qué est
 
 | Qué | Dónde |
 |---|---|
-| App en el móvil | `mobile-test` = **v232-saturn** (app 2.32) más las copias locales de Windows (#12). Solo se sube con orden expresa del propietario |
-| Siguiente | **v234-saturn** (app 2.34, contiene v233 y `mobile-test`), en su rama, sin subir: ranking de saldo ficticio por juego, dinero de los duelos en el servidor (migración 021), «Enviar juego» con vuelta atrás, guías del kit, comprobación visual, hoja de estilos depurada, `DemoApp` dividido y documentación al día. Notas: [v233](releases/v233-saturn.md), [v234](releases/v234-saturn.md) |
+| App en el móvil | `mobile-test` = **v234-saturn** (app 2.34), subida el 29-nov por orden del propietario. Solo se sube con orden expresa suya |
 | Servicios a contratar | **[Documento vivo en Claude](https://claude.ai/artifact/BWap6G5AZ3i6ioQiF9wuPP)** (decisión del propietario; copia en [SERVICIOS_A_CONTRATAR.md](SERVICIOS_A_CONTRATAR.md)) |
 | Simulador de bots | `scripts/sim/` y `.github/workflows/sim-bots.yml` — guía en [SIMULADOR_BOTS.md](SIMULADOR_BOTS.md) |
 | Revisión de seguridad | [security/REVISION_2026-11.md](security/REVISION_2026-11.md) (lo arreglado en v227 está marcado) |
