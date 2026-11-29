@@ -8,13 +8,11 @@ import GameActionButton from "./GameActionButton";
 import CatalogBrowser, { gameAccent } from "./CatalogBrowser";
 import shellStyles from "./ProductShell.module.css";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePublicMatchAvailability, usePendingMatchResolution } from "@/lib/usePublicMatchState";
 import OrbitalScene from "./OrbitalScene";
-import AtomScene from "./AtomScene";
 import UiIcon from "./UiIcon";
-import ProviderLogo from "./ProviderLogo";
-import { AUTH_PROVIDERS, visibleProviders, type AuthProviderId, type AuthProviderInfo } from "@/lib/authProviders";
+import { AUTH_PROVIDERS, type AuthProviderId, type AuthProviderInfo } from "@/lib/authProviders";
 import { assignTop, codePlatform, currentPlatform, platformLetter, type Platform } from "@/lib/platform";
 import { PRODUCT_NAME } from "@/lib/productIdentity";
 import GameLoader from "./GameLoader";
@@ -30,8 +28,13 @@ import { SAMPLE_GROUP_NAMES, SAMPLE_RANKING_NAMES } from "@/lib/demo/sampleNames
 import { RANDOM_GAME, assignRival, createGroupCompetition, isGroupCompetition, nextGroupMatch, recordGroupScore, relayTotals, roundAwaitingRival, type GroupCompetition, type GroupConfig } from "@/lib/groupCompetition";
 import { inventRivalGroup, playSimulatedMembers, voteWithSimulatedMembers, type RivalSample } from "@/lib/demo/groupRivals";
 import type { GameResult } from "@/lib/types";
-import SoundMenu from "./SoundMenu";
 import ServerGroups from "./ServerGroups";
+import SoundMenu from "./SoundMenu";
+import AvatarCropDialog from "./app/AvatarCropDialog";
+import AvatarPicker from "./app/AvatarPicker";
+import { WelcomeBackScreen, WelcomeScreen } from "./app/WelcomeScreens";
+import { AppHeader, TabBar } from "./app/AppChrome";
+import ProfileScreen from "./app/ProfileScreen";
 import { setNextPairing } from "@/lib/verified/attemptTransport";
 import { flushAnalytics, setAnalyticsEnabled, track } from "@/lib/analytics";
 import { gameTone, haptic, setGameSoundEnabled, startGameMusic, stopGameMusic } from "@/lib/gameFeedback";
@@ -43,7 +46,6 @@ import { initSettings, resetSettings, updateSettings, useSettings, SETTINGS_STOR
 import DocSheet from "./DocSheet";
 import SettingsScreen from "./SettingsScreen";
 import ConfirmDialog from "./ConfirmDialog";
-import LanguagePicker from "./LanguagePicker";
 import LeagueResult from "./LeagueResult";
 import RankingHub from "./GameRanking";
 import { PORTRAIT_COUNT, portraitCrop, portraitSrc } from "@/lib/avatars";
@@ -95,14 +97,6 @@ function isScreen(value: unknown): value is Screen {
 }
 
 const AVATARS = Array.from({ length: PORTRAIT_COUNT }, (_, i) => portraitSrc(i + 1));
-/**
- * v124 · Where each portrait's face is (percent of the square image). The 2:1 picker tiles crop to that band and
- * zoom in around the face, so every tile shows the character's face instead of its chest.
- */
-/** v168: the picker sheet shows the 16 portraits whole, as squares in a 4 × 4 grid (no head cut off at the top). */
-const avatarTile = (src: string) => src;
-/** v170: the tiles are 9:16, cut from the square portraits; horizontal focus (%) where the face is off-centre. */
-const AVATAR_TILE_FOCUS: Record<number, number> = { 0: 42, 7: 72 };
 /** 192 px version of a built-in portrait for small spots (nav, profile strip); custom photos pass through. */
 const smallAvatar = (src: string) => portraitCrop(src, "-s");
 const START_BALANCE = 25;
@@ -181,82 +175,6 @@ async function compactAvatarSource(source: string) {
   });
 }
 
-function clamp(value: number, min: number, max: number) {
-  return Math.max(min, Math.min(max, value));
-}
-
-function drawCrop(
-  canvas: HTMLCanvasElement,
-  source: string,
-  zoom: number,
-  offsetX: number,
-  offsetY: number
-) {
-  const image = new Image();
-  image.onload = () => {
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const size = canvas.width;
-    const scale = Math.max(size / image.width, size / image.height) * zoom;
-    const width = image.width * scale;
-    const height = image.height * scale;
-    const maxX = Math.max(0, (width - size) / 2);
-    const maxY = Math.max(0, (height - size) / 2);
-    const x = (size - width) / 2 + offsetX * maxX;
-    const y = (size - height) / 2 + offsetY * maxY;
-
-    ctx.clearRect(0, 0, size, size);
-    ctx.fillStyle = "#dce6f4";
-    ctx.fillRect(0, 0, size, size);
-    ctx.drawImage(image, x, y, width, height);
-  };
-  image.src = source;
-}
-
-async function cropAvatarSource(
-  source: string,
-  zoom: number,
-  offsetX: number,
-  offsetY: number
-) {
-  return new Promise<string>((resolve) => {
-    const image = new Image();
-
-    image.onload = () => {
-      const canvas = document.createElement("canvas");
-      canvas.width = 256;
-      canvas.height = 256;
-      const ctx = canvas.getContext("2d");
-
-      if (!ctx) {
-        resolve(source);
-        return;
-      }
-
-      const scale = Math.max(256 / image.width, 256 / image.height) * zoom;
-      const width = image.width * scale;
-      const height = image.height * scale;
-      const maxX = Math.max(0, (width - 256) / 2);
-      const maxY = Math.max(0, (height - 256) / 2);
-
-      ctx.fillStyle = "#dce6f4";
-      ctx.fillRect(0, 0, 256, 256);
-      ctx.drawImage(
-        image,
-        (256 - width) / 2 + offsetX * maxX,
-        (256 - height) / 2 + offsetY * maxY,
-        width,
-        height
-      );
-
-      resolve(canvas.toDataURL("image/jpeg", 0.88));
-    };
-
-    image.onerror = () => resolve(source);
-    image.src = source;
-  });
-}
 
 /** The player's own id inside a local group competition. */
 const GROUP_YOU = "you";
@@ -298,15 +216,7 @@ export default function DemoApp() {
   const portraitImgRef = useCallback((img: HTMLImageElement | null) => { if (img?.complete && img.naturalWidth > 0) setPortraitReady(true); }, []);
   // Avatar sheet (v121): the 16 portraits fill the phone screen as 8 rows × 2 columns.
   const [avatarMenuOpen, setAvatarMenuOpen] = useState(false);
-  const avatarMenuRef = useRef<HTMLDivElement>(null);
   const avatarMenuTriggerRef = useRef<HTMLButtonElement>(null);
-  useLayoutEffect(() => {
-    if (!avatarMenuOpen) return;
-    const menu = avatarMenuRef.current;
-    (menu?.querySelector<HTMLButtonElement>("button[aria-pressed='true']") ?? menu?.querySelector<HTMLButtonElement>("button"))?.focus({ preventScroll: true });
-    const trigger = avatarMenuTriggerRef.current;
-    return () => trigger?.focus({ preventScroll: true });
-  }, [avatarMenuOpen]);
   // Welcome: live providers start the real sign-in; the others explain that they are not active yet.
   const [providerNotice, setProviderNotice] = useState<AuthProviderInfo | null>(null);
   const [authProviders, setAuthProviders] = useState<AuthProviderId[]>([]);
@@ -362,11 +272,7 @@ export default function DemoApp() {
     const id = window.setTimeout(() => setProviderNotice(null), 6000);
     return () => window.clearTimeout(id);
   }, [providerNotice]);
-  const cropCanvasRef = useRef<HTMLCanvasElement>(null);
-  const cropDragRef = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
   const [cropSource, setCropSource] = useState<string | null>(null);
-  const [cropZoom, setCropZoom] = useState(1);
-  const [cropOffset, setCropOffset] = useState({ x: 0, y: 0 });
   const matchStartLockRef = useRef(false);
   const [startingGameId, setStartingGameId] = useState<string | null>(null);
   const [matchStartError,setMatchStartError]=useState("");
@@ -781,16 +687,6 @@ export default function DemoApp() {
     return () => window.clearTimeout(timer);
   }, [showWinAnimation]);
 
-  useEffect(() => {
-    if (!cropSource || !cropCanvasRef.current) return;
-    drawCrop(
-      cropCanvasRef.current,
-      cropSource,
-      cropZoom,
-      cropOffset.x,
-      cropOffset.y
-    );
-  }, [cropSource, cropZoom, cropOffset]);
 
   useEffect(() => {
     if (!isLoaded) return;
@@ -1066,38 +962,11 @@ export default function DemoApp() {
     setAvatarError("");
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setCropSource(reader.result);
-        setCropZoom(1);
-        setCropOffset({ x: 0, y: 0 });
-      }
+      if (typeof reader.result === "string") setCropSource(reader.result);
     };
     reader.readAsDataURL(file);
   }
 
-  async function applyAvatarCrop() {
-    if (!cropSource) return;
-
-    const cropped = await cropAvatarSource(
-      cropSource,
-      cropZoom,
-      cropOffset.x,
-      cropOffset.y
-    );
-
-    setAvatarSrc(cropped);
-    setCropSource(null);
-  }
-
-  function moveCrop(clientX: number, clientY: number) {
-    const drag = cropDragRef.current;
-    if (!drag) return;
-
-    setCropOffset({
-      x: clamp(drag.ox + (clientX - drag.x) / 110, -1, 1),
-      y: clamp(drag.oy + (clientY - drag.y) / 110, -1, 1),
-    });
-  }
 
   /** v191 · Reads the signed-in player's server account; falls back to this device when accounts are not available. */
   /** v219: one more match of this game — on the device and, with an account, on the server (fire and forget). */
@@ -1754,71 +1623,11 @@ export default function DemoApp() {
   }
 
   if (screen === "welcome") {
-    return (
-      <main className="onboarding arenaOnboarding gxStage gxStageWelcome">
-        <AtomScene />
-        <section className="welcomeCard welcomeCardCompact gxWelcome">
-          <div className="welcomeTopBar"><LanguagePicker compact /></div>
-          <h1 className="wordmark gxWordmark" aria-label={PRODUCT_NAME}>
-            {PRODUCT_NAME.split(" ").map((word) => <span key={word}>{word}</span>)}
-          </h1>
-          <div className="authStack gxAuth">
-            <div className="gxProviderList">
-              {visibleProviders("primary").map((p) => (
-                <button key={p.id} type="button" className={`gxProvider gxProvider-${p.id}`} aria-describedby={providerNotice?.id === p.id ? "provider-notice" : undefined}
-                  onClick={() => chooseProvider(p)}>
-                  <ProviderLogo id={p.id} />
-                  <span>{t("welcome.continueWith", { provider: p.name })}</span>
-                </button>
-              ))}
-            </div>
-            <div className="gxProviderMore">
-              <div className="gxProviderIcons">
-                {visibleProviders("secondary").map((p) => (
-                  <button key={p.id} type="button" className={`gxProviderIcon gxProvider-${p.id}`} aria-label={t("welcome.continueWith", { provider: p.name })}
-                    aria-describedby={providerNotice?.id === p.id ? "provider-notice" : undefined}
-                    onClick={() => chooseProvider(p)}>
-                    <ProviderLogo id={p.id} size={p.id === "x" ? 17 : 20} />
-                  </button>
-                ))}
-              </div>
-            </div>
-            <p id="provider-notice" className="gxProviderNotice" role="status">{providerNotice ? t("welcome.providerSoon", { provider: providerNotice.name }) : authMessage ? t(authMessage) : ""}</p>
-            <button className="authButton guest galacticEntryAction gxLocalEntry" aria-label={t("welcome.loginAria")} onClick={continueWithoutProvider}><span>{t("welcome.login")}</span></button>
-          </div>
-          <p className="welcomeLegal">
-            {t("identity.terms", { terms: "\u0001", privacy: "\u0002" }).split(/(\u0001|\u0002)/).map((part, index) =>
-              part === "\u0001" ? <button key={index} type="button" className="inlineLink" onClick={() => setDoc("terms")}>{t("identity.termsLink")}</button>
-              : part === "\u0002" ? <button key={index} type="button" className="inlineLink" onClick={() => setDoc("privacy")}>{t("identity.privacyLink")}</button>
-              : <span key={index}>{part}</span>)}
-          </p>
-        </section>
-        {doc && <DocSheet doc={doc} onClose={() => setDoc(null)} />}
-      </main>
-    );
+    return <WelcomeScreen providerNotice={providerNotice} authMessage={authMessage} doc={doc} onChoose={chooseProvider} onLocal={continueWithoutProvider} onDoc={setDoc} />;
   }
 
   if (screen === "welcome-back") {
-    return (
-      <main className="onboarding arenaOnboarding gxStage gxStageWelcome">
-        <AtomScene />
-        <section className="welcomeCard welcomeCardCompact gxWelcome gxBack">
-          <div className="welcomeTopBar"><LanguagePicker compact /></div>
-          <h1 className="wordmark gxWordmark" aria-label={PRODUCT_NAME}>
-            {PRODUCT_NAME.split(" ").map((word) => <span key={word}>{word}</span>)}
-          </h1>
-          <div className="gxBackWho">
-            <img className="gxBackAvatar" src={avatarSrc} alt="" />
-            <p className="gxBackHello">{t("back.hello")}</p>
-            <p className="gxBackName">{playerName}</p>
-          </div>
-          <div className="authStack gxAuth">
-            <button type="button" className="authButton galacticEntryAction gxBackEnter" onClick={() => navigate("home", true)}><span>{t("back.enter")}</span></button>
-            <button type="button" className="gxBackOther" onClick={logoutDemo}>{t("back.other")}</button>
-          </div>
-        </section>
-      </main>
-    );
+    return <WelcomeBackScreen avatarSrc={avatarSrc} playerName={playerName} onEnter={() => navigate("home", true)} onOther={logoutDemo} />;
   }
 
   if (screen === "avatar-setup") {
@@ -1857,40 +1666,8 @@ export default function DemoApp() {
           </div>
 
           {avatarMenuOpen && (
-            <>
-              <div
-                id="avatar-menu"
-                ref={avatarMenuRef}
-                className="avatarMenu gxAvatarSheet"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="avatar-menu-title"
-                onKeyDown={(event) => { if (event.key === "Escape") setAvatarMenuOpen(false); }}
-              >
-                <header className="gxSheetHead">
-                  <h2 id="avatar-menu-title">{t("identity.avatarMenu")}</h2>
-                  <button type="button" className="gxIconBtn" aria-label={t("identity.closeAvatars")} onClick={() => setAvatarMenuOpen(false)}><UiIcon name="close" /></button>
-                </header>
-                <div className="avatarMenuGrid gxAvatarGrid" role="group" aria-label={t("identity.availableAvatars")}>
-                  {AVATARS.map((src, index) => {
-                    const current = src === avatarSrc;
-                    return (
-                      <button
-                        key={src}
-                        type="button"
-                        className={current ? "current" : undefined}
-                        aria-pressed={current}
-                        aria-label={t("identity.avatarN", { n: index + 1 })}
-                        onClick={() => { setAvatarId(index); setAvatarSrc(src); setAvatarMenuOpen(false); }}
-                      >
-                        <img src={avatarTile(src)} alt="" width={512} height={512} decoding="async" style={{ objectPosition: `${AVATAR_TILE_FOCUS[index] ?? 50}% 0` }} />
-                        {current && <span className="gxAvatarTileCheck" aria-hidden="true"><UiIcon name="check" size={16} /></span>}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </>
+            <AvatarPicker avatars={AVATARS} current={avatarSrc} triggerRef={avatarMenuTriggerRef}
+              onPick={(index) => { setAvatarId(index); setAvatarSrc(AVATARS[index]); setAvatarMenuOpen(false); }} onClose={() => setAvatarMenuOpen(false)} />
           )}
           <input
             autoComplete="nickname"
@@ -1912,55 +1689,7 @@ export default function DemoApp() {
 
           <button className="mainAction" onClick={() => void completeAvatar()} disabled={!nameAvailable || accountBusy}>{t("common.continue")}</button>
 
-          {cropSource && (
-            <div className="avatarCropOverlay" role="dialog" aria-modal="true" aria-label={t("identity.cropAria")}>
-              <div className="avatarCropCard">
-                <div className="cropTitle">
-                  <strong>{t("identity.cropTitle")}</strong>
-                </div>
-                <div
-                  className="avatarCropViewport"
-                  onPointerDown={(event) => {
-                    cropDragRef.current = {
-                      x: event.clientX,
-                      y: event.clientY,
-                      ox: cropOffset.x,
-                      oy: cropOffset.y,
-                    };
-                    event.currentTarget.setPointerCapture(event.pointerId);
-                  }}
-                  onPointerMove={(event) => moveCrop(event.clientX, event.clientY)}
-                  onPointerUp={(event) => {
-                    cropDragRef.current = null;
-                    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-                      event.currentTarget.releasePointerCapture(event.pointerId);
-                    }
-                  }}
-                  onPointerCancel={() => {
-                    cropDragRef.current = null;
-                  }}
-                >
-                  <canvas ref={cropCanvasRef} width={240} height={240} />
-                  <div className="cropCircleGuide" />
-                </div>
-                <label className="cropZoom">
-                  <span>{t("identity.zoom")}</span>
-                  <input
-                    type="range"
-                    min="1"
-                    max="2.4"
-                    step="0.05"
-                    value={cropZoom}
-                    onChange={(event) => setCropZoom(Number(event.target.value))}
-                  />
-                </label>
-                <div className="cropActions">
-                  <button type="button" onClick={() => setCropSource(null)}>{t("common.cancel").toUpperCase()}</button>
-                  <button type="button" className="primary" onClick={() => void applyAvatarCrop()}>{t("identity.usePhoto")}</button>
-                </div>
-              </div>
-            </div>
-          )}
+          {cropSource && <AvatarCropDialog source={cropSource} onCancel={() => setCropSource(null)} onApply={(cropped) => { setAvatarSrc(cropped); setCropSource(null); }} />}
         </section>
       </main>
     );
@@ -1986,21 +1715,9 @@ export default function DemoApp() {
     <main className={`appShell ${shellStyles.shell}`}>
       {screen !== "game" && <OrbitalScene variant="catalog" />}
       {screen !== "game" && (
-        <header className="appHeader">
-          <button className="logoButton" onClick={goToTabStart}><span>{PRODUCT_NAME}</span></button>
-          <div className="appHeaderActions">
-            <SoundMenu variant="header" musicOn={musicOn} onToggleSound={toggleSound} />
-            <button className={`netToggle gxIconBtn gxHeadBtn ${offline ? "off" : "on"}`} type="button" aria-pressed={!offline}
-              aria-label={t(offline ? "net.offlineSwitch" : "net.onlineSwitch")} title={t(offline ? "net.offline" : "net.online")}
-              onClick={() => { updateSettings({ online: offline }); setModeFlash(offline ? "online" : "offline"); haptic(8); }}>
-              <UiIcon name="network" /><i className="gxLed" aria-hidden="true" />
-            </button>
-            <button className="balanceChip gxHeadBtn" aria-label={t("shell.fictitiousBalance", { amount: euro(balance) })} aria-haspopup="dialog" aria-expanded={walletOpen} onClick={() => setWalletOpen((v) => !v)}><UiIcon name="coins" size={17} className="gxBalanceCoin" /><b>{euro(balance)}</b></button>
-            <button className="settingsGear gxIconBtn gxHeadBtn" type="button" aria-label={t("common.settings")} onClick={() => navigate("settings")}>
-              <UiIcon name="gear" />
-            </button>
-          </div>
-        </header>
+        <AppHeader musicOn={musicOn} offline={offline} balanceText={euro(balance)} walletOpen={walletOpen} onLogo={goToTabStart} onToggleSound={toggleSound}
+          onToggleNet={() => { updateSettings({ online: offline }); setModeFlash(offline ? "online" : "offline"); haptic(8); }}
+          onWallet={() => setWalletOpen((v) => !v)} onSettings={() => navigate("settings")} />
       )}
       {screen !== "game" && <NoticeToast notices={notices} onAct={() => navigate("group")} />}
       {screen !== "game" && walletOpen && (
@@ -2219,44 +1936,14 @@ export default function DemoApp() {
         )}
 
         {screen === "profile" && (
-          <section className={`simpleScreen avatarScreen ${shellStyles.accountView}`} aria-label={t("profile.aria")}>
-            <h1 className="visuallyHidden">{t("profile.title")}</h1>
-            <nav className="avatarSections" aria-label={t("profile.sections")}>
-              <button type="button" aria-pressed={avatarSection === "profile"} onClick={() => setAvatarSection("profile")}>{t("profile.tabProfile")}</button>
-              <button type="button" aria-pressed={avatarSection === "ranking"} onClick={() => setAvatarSection("ranking")}>{t("profile.tabRanking")}</button>
-              {noticesOn && (
-                <button type="button" aria-pressed={avatarSection === "notices"} onClick={() => setAvatarSection("notices")}
-                  aria-label={notices.unread ? t("notice.bellUnread", { n: notices.unread }) : undefined}>
-                  {t("notice.title")}{notices.unread > 0 && <i className="gxNoticeDot" aria-hidden="true">{notices.unread > 9 ? "9+" : notices.unread}</i>}
-                </button>
-              )}
-            </nav>
-            {avatarSection === "notices" && noticesOn ? <NoticeInboxView notices={notices} onAct={() => navigate("group")} /> : avatarSection === "ranking" ? <RankingHub platform={platform} /> : <>
-            {/* v178: the profile card itself edits the name and avatar (the separate rows are gone). */}
-            <button type="button" className="profileStrip" onClick={editProfile} aria-label={`${playerName} · ${t("profile.editProfile")}`}><span className="profileAvatar"><img src={smallAvatar(avatarSrc)} alt="" /></span><div><span className="profileNameRow"><strong>{playerName}</strong><span className="profileEdit" aria-hidden="true"><UiIcon name="pencil" size={10} /></span></span><span className="profileNet">{t("profile.netLabel")} <b className={netEarnings < 0 ? "negative" : ""} dir="ltr">{netEarnings > 0 ? "+" : ""}{euro(netEarnings)}</b></span></div></button>
-
-            <div className="chartPanel">
-              <div className="chartHead"><span>{t("profile.netProfit")}</span><strong dir="ltr">{netEarnings > 0 ? "+" : ""}{euro(netEarnings)}</strong></div>
-              <svg className="earningsChart" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label={t("profile.chartAria")}>
-                <line x1="0" y1="50" x2="100" y2="50" className="zeroLine" />
-                <polyline points={chartPoints} className="profitLine" />
-              </svg>
-              <div className="chartAxis" dir="ltr"><span>{t("profile.chartStart")}</span><span>{t("profile.chartNow")}</span></div>
-            </div>
-
-            <div className="profileStats" aria-label={t("profile.stats")}>
-              <div><b>{matchesPlayed}</b><span>{t("profile.played")}</span></div>
-              <div><b>{wins}</b><span>{t("profile.wins")}</span></div>
-              <div><b>{winRate}%</b><span>{t("profile.winRate")}</span></div>
-              <div><b>{streak}</b><span>{t("profile.streak")}</span></div>
-            </div>
-
+          <ProfileScreen className={`simpleScreen avatarScreen ${shellStyles.accountView}`} section={avatarSection} onSection={setAvatarSection}
+            noticesOn={noticesOn} unread={notices.unread} playerName={playerName} avatarSrc={smallAvatar(avatarSrc)} netEarnings={netEarnings}
+            netText={euro(netEarnings)} chartPoints={chartPoints} stats={{ played: matchesPlayed, wins, winRate, streak }} onEdit={editProfile}
+            ranking={<RankingHub platform={platform} />} notices={<NoticeInboxView notices={notices} onAct={() => navigate("group")} />}>
             <PlayerProgress leagues={leagues} bestScores={bestScores} playCounts={playCounts} onPlay={(g) => void startMatch(g)} />
-
             {persistentTraining && <RecentAttempts />}
             <MyGroupTables tables={groupTables} onOpen={() => navigate("group")} />
-            </>}
-          </section>
+          </ProfileScreen>
         )}
 
         {(screen === "settings" || screen === "legal") && (
@@ -2276,17 +1963,7 @@ export default function DemoApp() {
       </div>
 
       {screen !== "game" && screen !== "legal" && screen !== "settings" && (
-        <nav className="bottomNav bottomNavThree gxTabBar" aria-label={t("nav.main")}>
-          <button className={screen === "home" ? "active" : ""} aria-current={screen === "home" ? "page" : undefined} onClick={() => (screen === "home" ? goToTabStart() : navigate("home"))}>
-            <span className="gxTabGlyph"><UiIcon name="games" size={24} /></span><em className="gxTabLabel">{t("nav.games")}</em>
-          </button>
-          <button className={screen === "group" ? "active" : ""} aria-current={screen === "group" ? "page" : undefined} onClick={() => (screen === "group" ? goToTabStart() : navigate("group"))}>
-            <span className="gxTabGlyph"><UiIcon name="group" size={24} /></span><em className="gxTabLabel">{t("nav.group")}</em>
-          </button>
-          <button className={screen === "profile" ? "active" : ""} aria-current={screen === "profile" ? "page" : undefined} onClick={() => (screen === "profile" ? goToTabStart() : navigate("profile"))}>
-            <span className="gxTabGlyph gxTabAvatar"><img src={smallAvatar(avatarSrc)} alt="" />{notices.unread > 0 && <i className="gxNoticeDot gxNoticeDotTab" aria-label={t("notice.bellUnread", { n: notices.unread })}>{notices.unread > 9 ? "9+" : notices.unread}</i>}</span><em className="gxTabLabel navName">{playerName || t("nav.avatar")}</em>
-          </button>
-        </nav>
+        <TabBar current={screen} avatarSrc={smallAvatar(avatarSrc)} playerName={playerName} unread={notices.unread} onTab={(tab) => navigate(tab)} onSameTab={goToTabStart} />
       )}
       {doc && <DocSheet doc={doc} onClose={() => setDoc(null)} />}
       {confirmAction === "reset" && (

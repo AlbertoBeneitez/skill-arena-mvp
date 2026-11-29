@@ -13,7 +13,9 @@
     "test:i18n": "node scripts/verify-i18n.cjs",
     "sim": "tsc -p tsconfig.sim.json && node scripts/sim/run.mjs campaign",
     "sim:ui": "node scripts/sim/ui-bots.cjs",
-    "sim:offline": "tsc -p tsconfig.sim.json && node scripts/sim/run.mjs offline"
+    "sim:offline": "tsc -p tsconfig.sim.json && node scripts/sim/run.mjs offline",
+    "qa:visual": "node scripts/qa-visual.cjs",
+    "css:prune": "node scripts/css-prune.mjs"
   },
   "dependencies": {
     "arctic": "3.7.0",
