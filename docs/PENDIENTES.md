@@ -4,15 +4,12 @@ Lista viva (propietario, 29-nov-2026: «soluciona lo que puedas y lo que no vete
 punto dice qué falta, por qué no lo hace Claude y qué hacer. Lo que se resuelve se tacha con la fecha y se borra en la
 siguiente revisión. Lo que Claude sí ha resuelto está en las notas de cada versión ([releases/](releases/)).
 
-Actualizado: 29-nov-2026 (v236).
+Actualizado: 29-nov-2026 (v237).
 
 ## Para la beta con 5 amigos (en orden)
 
-1. **Encender el juego online en `mobile-test`.** En Vercel › Settings › Environment Variables › Preview, añadir
-   `ALLOW_PERSISTED_MATCH_TRAINING` = `1`. Sin ella no hay duelos ni partidas de grupo entre personas, no aparece el
-   selector de entrada y el ranking de saldo ficticio queda vacío. El bloqueo de código que había (exigía
-   `sslmode=verify-full` y Neon da `sslmode=require`) está resuelto en v236. *Por qué no Claude:* las variables de
-   Vercel las pone el propietario. *Coste:* ninguno aparte; más escrituras en Neon (gratis hasta 1 GB).
+1. ~~**Encender el juego online en `mobile-test`.**~~ Hecho el 29-nov por Claude, por orden del propietario:
+   `ALLOW_PERSISTED_MATCH_TRAINING=1` y `ALLOW_HIDDEN_MATCHES=1` en Preview. Toman efecto en la siguiente subida.
 2. **Entrar con Google en la URL de pruebas.** En Google Cloud › APIs y servicios › Pantalla de consentimiento OAuth:
    añadir los 5 Gmail como **usuarios de prueba** (o publicar la app: con nombre, correo y foto no exige verificación).
    En Credenciales › el cliente web › URI de redirección autorizados, añadir
@@ -22,16 +19,24 @@ Actualizado: 29-nov-2026 (v236).
    escribir. Con datos de personas reales tiene que estar. *Necesito de ti:* nombre (o empresa) y un correo; Claude lo
    pone en los 10 idiomas.
 4. **Orden de subir** v235 y v236 a `mobile-test` (una compilación; la cubre el saldo incluido en el plan Pro).
-5. **Probar con un amigo** (Claude no juega partidas): un duelo sin entrada y otro con 1 ₡ entre los dos móviles; crear
-   grupo, invitar por enlace, una liga de 2 jornadas; mirar el ranking de saldo ficticio y el saldo de los dos.
+5. **Probar con un amigo** (Claude no juega partidas): un duelo sin entrada y otro con 1 ₡ entre los dos móviles, un
+   Solitaire y un Mine Grid (mismo reparto para los dos); mirar el ranking de saldo ficticio y el saldo de los dos.
+   Los grupos online todavía no se pueden jugar (ver abajo).
+
+## Hallazgo importante: los grupos online no se pueden jugar (29-nov)
+
+En la pestaña Grupos con cuenta se puede crear un grupo, invitar, apuntarse y empezar una competición, pero «Jugar»
+dice «llega en la próxima versión» desde v204: la app nunca envía el resultado al servidor. Además, cuando se conecte,
+hay que cumplir la regla del 27-nov: hoy cada miembro empezaría una partida con su propio escenario (no el mismo para
+todos) y el último desempate de los grupos es un sorteo. Es trabajo de Claude (sin decisión pendiente); es lo
+siguiente después de la revisión de juegos.
 
 ## Decisiones de producto
 
 - **«Enviar juego» lo primero de Juegos.** Está pensado para estudios; un colega busca jugar. ¿Se queda arriba, baja al
   final del catálogo o pasa a Ajustes?
-- **Ramas de otra sesión** con juegos de información oculta (`feat/reloj-partidas-ocultas`,
-  `feat/catalogo-juegos-ocultos`, `feat/partidas-ocultas-por-pares`, `feat/solitaire-v1-oculto`, migración 019). ¿Se
-  juntan antes de la beta o después? Solitaire y Mine Grid siguen sin resultado verificado de extremo a extremo.
+- ~~Ramas de otra sesión con juegos de información oculta~~: juntadas en v237 (Solitaire y Mine Grid verificados).
+  Las cuatro ramas `feat/…` ya están dentro; borrarlas es decisión del propietario.
 - **Producción (`main`).** Ya se puede avanzar a esta línea sin conflictos (v234). ¿Cuándo se lanza y con qué dominio?
 - **Vercel Pro (20 $/mes).** Decidir el **12 de diciembre** si se sigue (no cancelar antes).
 - **Avisos en el móvil (Web Push).** Necesita las claves VAPID en Vercel; las genera el propietario.

@@ -61,7 +61,7 @@ async function main() {
   const check = async (label) => { const o = await page.evaluate(findOverlaps); if (o.length) report[label] = o; };
   await page.goto(BASE + "/?reset=1", { waitUntil: "networkidle" });
   await check("Bienvenida");
-  await page.getByText("INICIAR SESIÓN").first().click();
+  await page.getByText("Entrar sin cuenta", { exact: true }).first().click();
   await page.waitForTimeout(400);
   await check("Avatar");
   await page.locator("#avatar-name").fill("Overlap");

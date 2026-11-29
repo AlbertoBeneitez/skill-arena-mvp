@@ -2,16 +2,21 @@
 import { useEffect, useRef, useState } from "react";
 import type { GameRuntimeProps } from "@/lib/games";
 import { useHiddenAttempt } from "@/lib/verified/useHiddenAttempt";
+import { hiddenMatchFinish, useHiddenMatch } from "@/lib/verified/useHiddenMatch";
 import { mineAction } from "@/lib/verified/mineGridProtocol.v1";
 import type { MinePublicViewV2 } from "@/lib/verified/mineGridProtocol.v2";
 import { gameTone, haptic } from "@/lib/gameFeedback";
 import { t as tx, useI18n } from "@/lib/i18n";
-export default function MineGridAuthority(props: GameRuntimeProps) {
+export default function MineGridAuthority(props: GameRuntimeProps & { transport: "training" | "match" }) {
   useI18n();
-  const { session, phase, send } = useHiddenAttempt<MinePublicViewV2>({
-      active: props.active,
-      gameId: "mine-grid",
-    }),
+  const paired = props.transport === "match";
+  // Both hooks are always called (rules of hooks); only the chosen transport is active.
+  const training = useHiddenAttempt<MinePublicViewV2>({ active: props.active && !paired, gameId: "mine-grid" });
+  const match = useHiddenMatch<MinePublicViewV2>({ active: props.active && paired, gameId: "mine-grid" });
+  const { session, send } = paired ? match : training;
+  const phase = paired ? (match.phase === "error" && !match.session ? "error" : match.phase === "sending" ? "sending" : "ready") : training.phase;
+  const result = paired ? match.result : null;
+  const
     [flagMode, setFlagMode] = useState(false),
     [dismissed, setDismissed] = useState(false),
     hold = useRef<{ timer: number; index: number; fired: boolean } | null>(null);
@@ -45,7 +50,8 @@ export default function MineGridAuthority(props: GameRuntimeProps) {
       haptic(session.view.event === "BOMB" ? [12, 12, 18] : 3);
     }
     // Won: carry on automatically. Lost: the board stays until the player continues.
-    if (session.status === "won" && session.verified && !finished.current) {
+    // A paired match waits for the server's result (and the duel's resolution) instead.
+    if (!paired && session.status === "won" && session.verified && !finished.current) {
       const timer = setTimeout(() => {
         finished.current = true;
         finish.current({
@@ -59,9 +65,25 @@ export default function MineGridAuthority(props: GameRuntimeProps) {
       }, 600);
       return () => clearTimeout(timer);
     }
-  }, [session]);
+  }, [session, paired]);
+  useEffect(() => {
+    if (!paired || !result || finished.current) return;
+    // Lost on the board: it stays until the player continues; anything else carries on by itself.
+    if (session?.status === "failed" && result.verified) return;
+    const timer = setTimeout(() => {
+      finished.current = true;
+      finish.current(hiddenMatchFinish(result, { won: session?.status === "won", height: session?.view.reach }));
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [paired, result, session]);
   const finishNow = () => {
     if (!session || finished.current) return;
+    if (paired) {
+      if (!result) return;
+      finished.current = true;
+      finish.current(hiddenMatchFinish(result, { won: session.status === "won", height: session.view.reach }));
+      return;
+    }
     finished.current = true;
     finish.current({
       won: session.status === "won",
@@ -180,7 +202,7 @@ export default function MineGridAuthority(props: GameRuntimeProps) {
       </div>
       {session.status === "failed" && !dismissed ? (
         <div className="mineAuthorityModes">
-          <button type="button" aria-pressed="true" onClick={finishNow}>
+          <button type="button" aria-pressed="true" onClick={finishNow} disabled={paired && !result}>
             {tx("mine.seeResult")}
           </button>
         </div>

@@ -31,7 +31,7 @@ const rows = new Map();
 for (const m of state.matchAll(/^\| ([a-z0-9-]+) \| [^|]+ \| ([\d.]+) \| (VERIFIED|INTEGRATED)[^|]*\|/gm)) rows.set(m[1], { version: m[2], status: m[3] });
 for (const g of entries.filter((e) => e.enabled)) {
   const row = rows.get(g.id);
-  const status = g.verification === "server-replay" ? "VERIFIED" : "INTEGRATED";
+  const status = g.verification === "server-replay" || g.verification === "server-commands" ? "VERIFIED" : "INTEGRATED";
   if (!row) problems.push(`STATE.md catalogue: ${g.id} ${g.version} is missing`);
   else {
     if (row.version !== g.version) problems.push(`STATE.md catalogue: ${g.id} says ${row.version}, code has ${g.version}`);

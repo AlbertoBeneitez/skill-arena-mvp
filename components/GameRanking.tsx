@@ -1,7 +1,8 @@
 "use client";
 import { useId, useState } from "react";
 import { GAMES, POPULAR_COUNT, type GameMeta } from "@/lib/games";
-import { formatNumber, t, useI18n, type MessageKey } from "@/lib/i18n";
+import { formatScore } from "@/lib/scoreFormat";
+import { t, useI18n, type MessageKey } from "@/lib/i18n";
 import { gameName } from "@/lib/i18n/games";
 import GlobalRanking from "./GlobalRanking";
 import GamesIncomeRanking from "./GamesIncomeRanking";
@@ -12,10 +13,7 @@ import type { Platform } from "@/lib/platform";
 import rp from "./RankingPicker.module.css";
 
 export function scoreText(game: GameMeta, score: number) {
-  if (game.resultMetric === "fictitious-balance") return t("common.chips", { n: formatNumber(score / 100) });
-  if (game.resultMetric === "reaction-time-ms") return t("common.ms", { n: formatNumber(score) });
-  if (game.resultMetric === "orbs-eliminated") return t("common.orbs", { n: formatNumber(score) });
-  return formatNumber(score);
+  return formatScore(score, game.resultMetric);
 }
 
 const fold = (v: string) => v.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();

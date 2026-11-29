@@ -7,7 +7,7 @@ cambie algo de lo que aparece aquí lo actualiza; `pnpm lint` comprueba con
 y los enlaces sigan cuadrando con el código. Índice de toda la documentación:
 [README.md](README.md).
 
-Actualizado: 29 de noviembre de 2026 · `mobile-test` = **v234-saturn** (app 2.34, commit 50f1074), subida por orden del propietario (29-nov); contiene v233, las copias locales de Windows (#12) y los dos cambios de `main` (#11 y tareas del 15-nov). Neon en la migración **021**. La web es pública (sin protección de inicio de sesión de Vercel).
+Actualizado: 29 de noviembre de 2026 · `mobile-test` = **v236-saturn** (app 2.36, commit 2feb3fb), subida por orden del propietario (29-nov); contiene v233–v236, las copias locales de Windows (#12) y los dos cambios de `main` (#11 y tareas del 15-nov). Neon en la migración **021**; la **022** (reloj de las partidas ocultas, v237) se aplica sola al arrancar la versión que la lleve. La web es pública (sin protección de inicio de sesión de Vercel).
 
 > **Traspaso (21-nov):** dónde se quedó el trabajo, respuestas y decisiones pendientes en [TRASPASO.md](TRASPASO.md).
 >
@@ -19,8 +19,9 @@ Actualizado: 29 de noviembre de 2026 · `mobile-test` = **v234-saturn** (app 2.3
 principio de `CATALOG_ORDER` con una fila en `GAME_SHELF` (y, si se quiere, la fila `casino` en `CatalogShelf`,
 `CATALOG_SHELVES`, `SHELF_ACCENTS` y `PROPOSAL_SHELVES`). Todo lo demás sigue en su sitio.
 
-14 juegos visibles: 12 verificados por replay en servidor (Roulette, de azar, nunca por
-dinero) y 2 integrados con resultado aún no verificado de extremo a extremo.
+14 juegos visibles, todos en la beta (propietario, 29-nov): 12 verificados por replay en servidor (Roulette, de azar,
+nunca por dinero) y 2 de información oculta verificados por comandos en el servidor (Solitaire y Mine Grid, desde v237;
+sin entrada por ahora).
 
 | id interno | Nombre visible | Versión | Estado |
 | --- | --- | --- | --- |
@@ -36,8 +37,8 @@ dinero) y 2 integrados con resultado aún no verificado de extremo a extremo.
 | pinball | Pinball | 14.0.0 | VERIFIED |
 | bowling | Bowling | 3.0.0 | VERIFIED |
 | corner-sudoku | Galoku | 4.0.0 | VERIFIED |
-| solitaire-sprint | Solitaire Sprint | 0.2.0 | INTEGRATED |
-| mine-grid | Mine Grid | 0.2.0 | INTEGRATED |
+| solitaire-sprint | Solitaire Sprint (comandos en el servidor; sin entrada por ahora) | 1.0.0 | VERIFIED |
+| mine-grid | Mine Grid (comandos en el servidor; sin entrada por ahora) | 2.0.0 | VERIFIED |
 
 Fuera del catálogo: Memoria (`memory-match` 2.0.0, desactivado; cores conservados
 para replay). Fuente de verdad: `lib/games.ts`.
@@ -49,12 +50,12 @@ para replay). Fuente de verdad: `lib/games.ts`.
 | Producción (`skill-arena-mvp.vercel.app`) | Sirve `main`: la demo del 29 de septiembre más dos pull requests fusionados en `main` (#11 especificación e integridad de juegos, 21-nov; copia diaria y salud, 15-nov). Desde v234 esos dos cambios están juntados en la línea de `mobile-test` (en los archivos de la demo antigua manda la app actual), así que `main` vuelve a ser antecesor y lanzar a producción es un avance normal cuando el propietario lo ordene |
 | Vistas previas | Solo compilan `mobile-test` y `main` (`vercel.json`, desde v229). Públicas: la protección de Vercel está desactivada (comprobado el 29-nov) |
 | Node | 24 (`.nvmrc`, Vercel). La CI repite el determinismo en Node 22 |
-| Variables en Vercel | Production y Preview: `AUTH_SECRET`, `AUTH_GOOGLE_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_SECRET`, `MATCH_SIGNING_SECRET`, `ALLOW_LEGACY_STATELESS_TRAINING` y `DATABASE_URL` / `DATABASE_*` de Neon (sensibles). Solo Production: `AUTH_URL`. **Falta** `ALLOW_PERSISTED_MATCH_TRAINING`: sin ella no hay duelos ni partidas de grupo entre personas (comprobado el 29-nov) |
+| Variables en Vercel | Production y Preview: `AUTH_SECRET`, `AUTH_GOOGLE_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_SECRET`, `MATCH_SIGNING_SECRET`, `ALLOW_LEGACY_STATELESS_TRAINING` y `DATABASE_URL` / `DATABASE_*` de Neon (sensibles). Solo Production: `AUTH_URL`. Solo Preview, puestas por Claude por orden del propietario (29-nov): `ALLOW_PERSISTED_MATCH_TRAINING=1` (duelos guardados) y `ALLOW_HIDDEN_MATCHES=1` (Solitaire y Mine Grid contra el servidor) |
 | Repositorio | **Público** en GitHub. Historial revisado el 13 de noviembre: sin claves reales |
 | Cortafuegos | Vercel Firewall: dos límites de peticiones (configuración versión 4, `docs/security/vercel-firewall.json`). El aviso de mantenimiento es automático en la app |
 | Copias de la base | Diaria en GitHub Actions, cifrada con `age`, 30 días (desde el 16 de noviembre). Desde el 27 de noviembre, `ops/windows/copias-locales.ps1` las trae al ordenador del propietario y a su disco externo: 30 diarias y la primera de cada mes sin límite hasta fijar el plazo legal. Instalación aplazada por el propietario (29 de noviembre) hasta decidir el proveedor de base de datos; lo mismo para pasar la copia a cada 4 horas (`docs/GUIA_COPIAS_LOCALES_Y_SCALEWAY.pdf`). Copia externa en Scaleway diseñada, no implementada |
 | Recepción de juegos de estudios | Cerrada (falta `STUDIO_UPLOADS_OPEN=1`) hasta exigir inicio de sesión o anti-bots |
-| PostgreSQL alojado | **Neon** (elegido el 12 de noviembre), proyecto `galactic-games` en Frankfurt (AWS eu-central-1), plan gratis, creado desde Vercel › Storage. `DATABASE_URL` en Production y Preview (sensible; la puso la integración, nadie la ha copiado). Migraciones 001–006 aplicadas por el propietario el 12 de noviembre con `db/setup/001-006-nueva-base.sql` en el editor SQL de Neon; desde v192 las migraciones se aplican solas al arrancar el servidor (`instrumentation.ts`, solo las que añaden, todas o ninguna) y `/api/health` dice cuál es la última (`schema`). Aplicada en Neon: la **021** (dinero de los duelos y resultados por juego; comprobado el 29-nov en `/api/health`). La **019** es de la rama de otra sesión (`feat/reloj-partidas-ocultas`). Desde v233 el migrador acepta cambiar restricciones de las tablas de cuentas y dinero (decisión del propietario, 28-nov); sigue sin borrar tablas, columnas ni filas Funciones de Vercel en `fra1` (`vercel.json`). Encendido solo lo que no tiene interruptor propio: la recepción de juegos de estudios. Partidas públicas (`ALLOW_PERSISTED_MATCH_TRAINING`), ranking real (`RANKING_READ_MODEL_READY`), autoridad de comandos (`COMMAND_AUTHORITY_READY`) y entrenamiento oculto siguen apagados; antes de encenderlos, aceptar en código el `sslmode` de Neon, porque hoy se exige `verify-full` |
+| PostgreSQL alojado | **Neon** (elegido el 12 de noviembre), proyecto `galactic-games` en Frankfurt (AWS eu-central-1), plan gratis, creado desde Vercel › Storage. `DATABASE_URL` en Production y Preview (sensible; la puso la integración, nadie la ha copiado). Migraciones 001–006 aplicadas por el propietario el 12 de noviembre con `db/setup/001-006-nueva-base.sql` en el editor SQL de Neon; desde v192 las migraciones se aplican solas al arrancar el servidor (`instrumentation.ts`, solo las que añaden, todas o ninguna) y `/api/health` dice cuál es la última (`schema`). Aplicada en Neon: la **021** (dinero de los duelos y resultados por juego; comprobado el 29-nov en `/api/health`). La **022** (reloj de las partidas ocultas; escrita como 019 en la rama de otra sesión y renumerada en v237) va con v237. Desde v233 el migrador acepta cambiar restricciones de las tablas de cuentas y dinero (decisión del propietario, 28-nov); sigue sin borrar tablas, columnas ni filas Funciones de Vercel en `fra1` (`vercel.json`). Encendido solo lo que no tiene interruptor propio: la recepción de juegos de estudios. En Preview: partidas públicas (`ALLOW_PERSISTED_MATCH_TRAINING`) y partidas ocultas (`ALLOW_HIDDEN_MATCHES`) encendidas desde el 29-nov (el `sslmode=require` de Neon se acepta desde v236). Ranking real (`RANKING_READ_MODEL_READY`), autoridad de comandos (`COMMAND_AUTHORITY_READY`) y entrenamiento oculto siguen apagados |
 | Identidad | Entrar con Google: credenciales puestas en Production y Preview (cliente en modo Pruebas: solo entran los correos añadidos como usuarios de prueba). X, Discord y Microsoft en el código, apagados sin credenciales; Apple oculto (v226). Sin cuenta: cookie anónima y perfil en el dispositivo |
 | Saldo y premios | Ficticios. Con cuenta, en el servidor: libro de partida doble (competiciones de grupo desde v193; duelos con entrada desde v233, con bote propio por duelo). Sin cuenta, en el navegador (`localStorage`) |
 | CI | `build-v4.yml` (typecheck, determinismo, PostgreSQL, build, smoke móvil), CodeQL, Dependabot. `main` ya tiene `.github/` desde #11 y las tareas de copia y salud desde el 15-nov. Desde v234: `pnpm lint` incluye la comprobación de la documentación y `pnpm qa:visual` compara capturas de 15 pantallas en 3 tamaños. El flujo antiguo «Sync Mobile Test» (forzaba `mobile-test`) se desactivó el 29 de octubre |
@@ -96,6 +97,7 @@ para replay). Fuente de verdad: `lib/games.ts`.
   - nada puede solaparse en ningún momento: los botones van fuera del tablero y `scripts/qa-overlap.cjs` lo comprueba.
 - [x] **Ruleta V16 y bordes (1 de noviembre, v136):** la bola se lanza de verdad desde el lanzador y entra con su velocidad (sin círculo forzado ni velocidad mínima); bordes de tarjeta con un color por categoría.
 - [x] **Pinball V9 (1 de noviembre, v137):** bloqueo y multibola de tres bolas, jackpots crecientes, súper jackpot y modos de 20 s.
+- [x] **Solitaire y Mine Grid verificados (29 de noviembre, v237, app 2.37, en su rama):** juntadas las cuatro ramas de juegos ocultos de otra sesión (núcleo de Solitaire 1.0.0 con repartos ganables, reloj del servidor, partidas por pares con el mismo reparto o campo para los dos) y hechas sus pantallas: cada jugada es un comando al servidor, el móvil solo ve las cartas boca arriba o las casillas abiertas. Sin entrada por ahora (decisión del 21-nov). Migración de reloj renumerada a 022. Arreglada la prueba móvil de la CI, rota desde v235. [Notas](releases/v237-saturn.md).
 - [x] **Duelos con entrada y juego online listo para encender (29 de noviembre, v236, app 2.36, en su rama):** se acepta el `sslmode=require` de Neon (verificado por pg 8), selector de entrada en Juegos, ₡ en lugar de «fichas». Lo que depende del propietario: [PENDIENTES.md](PENDIENTES.md). [Notas](releases/v236-saturn.md).
 - [x] **Los primeros 5 minutos de un colega (29 de noviembre, v235, app 2.35, en su rama):** Google como acción principal y «Entrar sin cuenta» discreto; duelo sin entrada bien nombrado; el enlace de invitación llega con el código puesto (fallo); grupo nuevo más corto. [Notas](releases/v235-saturn.md).
 - [x] **Código menos frágil y documentación al día (29 de noviembre, v234, app 2.34, en su rama):** comprobación visual de 15 pantallas en 3 tamaños, hoja de estilos de 9.428 a 4.306 líneas sin cambiar el aspecto, `DemoApp` dividido, índice de documentación, `historico/` y comprobación de la documentación en `pnpm lint`. [Notas](releases/v234-saturn.md).

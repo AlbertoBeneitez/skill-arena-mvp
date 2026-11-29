@@ -25,7 +25,7 @@ async function check(browser, name) {
   page.on("pageerror", (e) => problems.push("pageerror: " + e.message.slice(0, 200)));
   try {
     await page.goto(BASE + "/?reset=1", { waitUntil: "networkidle" });
-    await page.getByText("INICIAR SESIÓN").first().click();
+    await page.getByText("Entrar sin cuenta", { exact: true }).first().click();
     await page.locator("#avatar-name").fill("Smoke");
     await page.getByText("CONTINUAR").click();
     await page.waitForTimeout(700);
@@ -71,7 +71,7 @@ async function checkStorage(browser) {
   await blocked.addInitScript(() => { window.__blockStorage = true; });
   try {
     await blocked.goto(BASE + "/", { waitUntil: "networkidle" });
-    await blocked.getByText("INICIAR SESIÓN").first().click({ timeout: 10000 });
+    await blocked.getByText("Entrar sin cuenta", { exact: true }).first().click({ timeout: 10000 });
     await blocked.locator("#avatar-name").fill("Sin");
     await blocked.getByText("CONTINUAR").click();
     await blocked.getByText("Dardos", { exact: true }).first().waitFor({ timeout: 10000 });
@@ -83,7 +83,7 @@ async function checkStorage(browser) {
   const page = await ctx2.newPage();
   try {
     await page.goto(BASE + "/?reset=1", { waitUntil: "networkidle" });
-    await page.getByText("INICIAR SESIÓN").first().click();
+    await page.getByText("Entrar sin cuenta", { exact: true }).first().click();
     await page.locator("#avatar-name").fill("Persiste");
     await page.getByText("CONTINUAR").click();
     await page.getByText("Dardos", { exact: true }).first().waitFor({ timeout: 10000 });
@@ -113,7 +113,7 @@ async function checkVerifiedFlow(browser) {
   });
   try {
     await page.goto(BASE + "/?reset=1", { waitUntil: "networkidle" });
-    await page.getByText("INICIAR SESIÓN").first().click();
+    await page.getByText("Entrar sin cuenta", { exact: true }).first().click();
     await page.locator("#avatar-name").fill("E2E");
     await page.getByText("CONTINUAR").click();
     await page.getByText("Tower Drop", { exact: true }).first().click({ timeout: 15000 });

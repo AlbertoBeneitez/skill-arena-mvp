@@ -97,8 +97,8 @@ export default function CatalogBrowser(props: Props) {
   const ledState = (game: GameMeta) => (props.pendingGames?.has(game.id) ? "mine" : rivalWaiting(game) ? "yes" : "no");
   const ledLabel = (game: GameMeta) => ({ mine: "catalog.matchToPlay", yes: "catalog.rivalWaiting", no: "catalog.noRivalWaiting" } as const)[ledState(game)];
   const renderCard = (row: string, game: GameMeta, index: number) => (
-    <article key={`${row}-${game.id}`} role="listitem" className={styles.card} data-kind={playableForMoney(game) ? "money" : "chance"}
-      aria-label={`${gameName(game)} · ${t(playableForMoney(game) ? "catalog.moneyGame" : "catalog.chanceGame")}`} style={{ ["--accent" as string]: gameAccent(game), ["--i" as string]: index }}>
+    <article key={`${row}-${game.id}`} role="listitem" className={styles.card} data-kind={playableForMoney(game) ? "money" : game.playKind === "chance" ? "chance" : "free"}
+      aria-label={`${gameName(game)} · ${t(playableForMoney(game) ? "catalog.moneyGame" : game.playKind === "chance" ? "catalog.chanceGame" : "catalog.freeGame")}`} style={{ ["--accent" as string]: gameAccent(game), ["--i" as string]: index }}>
       {/* v166: a square card; the picture fills it and the play button sits on its lower edge. */}
       <div className={styles.cover}>
         <img

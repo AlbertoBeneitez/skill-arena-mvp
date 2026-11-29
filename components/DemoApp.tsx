@@ -40,6 +40,7 @@ import { setNextPairing } from "@/lib/verified/attemptTransport";
 import { flushAnalytics, setAnalyticsEnabled, track } from "@/lib/analytics";
 import { gameTone, haptic, setGameSoundEnabled, startGameMusic, stopGameMusic } from "@/lib/gameFeedback";
 import { formatMoney, formatNumber, initLocale, setLocale, t, useI18n, LOCALE_STORAGE_KEY, type MessageKey, type Vars } from "@/lib/i18n";
+import { formatScore } from "@/lib/scoreFormat";
 import { matchLocale } from "@/lib/i18n/locales";
 import { gameName } from "@/lib/i18n/games";
 import type { DocId } from "@/lib/i18n/docs";
@@ -1164,7 +1165,10 @@ export default function DemoApp() {
     setStartingGameId(null);
     setActiveGame(false);
 
-    if (selectedGame.competition.verification === "server-replay" && gameResult.verified !== true) {
+    // v237: a hidden-information game (server commands) is lost the same way when the server did not verify it; its
+    // local practice table (no server) reports no verification at all and keeps the earlier behaviour.
+    const v = selectedGame.competition.verification;
+    if ((v === "server-replay" && gameResult.verified !== true) || (v === "server-commands" && gameResult.verified === false)) {
       // A started attempt is lost on disconnect/failed verification, never refunded by UI.
       setLosses(value=>value+1);setStreak(0);
       if (leagueMatch && matchScope === "duel") settleLeague(false, 0);
@@ -1840,8 +1844,9 @@ export default function DemoApp() {
                     // score to beat lower down (the scoreboard's number design) and, below, who made the game.
                     const chips = leagueMatch.rival.balanceGoal, ms = !chips && lowerScoreWins(selectedGame);
                     const n = chips ? leagueMatch.rival.target / 100 : leagueMatch.rival.target;
-                    const value = ms ? `${formatNumber(n)} ms` : formatNumber(n);
-                    const unit = chips ? t("hud.chips") : ms ? t("hud.reaction") : selectedGame.resultMetric === "orbs-eliminated" ? t("hud.bubbles") : t("hud.points");
+                    const solveGame = selectedGame.resultMetric === "solve-time-or-cards";
+                    const value = solveGame ? formatScore(n, selectedGame.resultMetric) : ms ? `${formatNumber(n)} ms` : formatNumber(n);
+                    const unit = chips ? t("hud.chips") : solveGame ? t("hud.time") : ms ? t("hud.reaction") : selectedGame.resultMetric === "orbs-eliminated" ? t("hud.bubbles") : t("hud.points");
                     const who = t("league.rivalOf", { tier: t(`league.tier${leagueMatch.tier}` as MessageKey) });
                     return (
                       <div className="gxRivalCard" role="group" aria-label={`${who}: ${leagueMatch.rival.name}, ${value} ${unit}`} style={{ ["--tier" as string]: LEAGUE_COLORS[leagueMatch.tier] }}>

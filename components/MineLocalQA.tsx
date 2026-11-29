@@ -18,6 +18,7 @@ export default function MineLocalQA() {
         targetScore={1e9}
         ghostEnabled={false}
         seed="unused-server-only"
+        transport="training"
         onFinish={setResult}
       />
       {result && (
