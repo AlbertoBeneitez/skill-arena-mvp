@@ -1532,4 +1532,11 @@ Detalle: [releases/v125-saturn.md](releases/v125-saturn.md).
 - [x] «DUELO · SIN ENTRADA» / «DUELO · RIVAL SIMULADO» en lugar de «ENTRENAMIENTO».
 - [x] Enlace de invitación con el código puesto (fallo en el modo con conexión).
 - [x] Grupo nuevo: reto entre grupos plegado y paneles vacíos ocultos.
-- [ ] Decidir: selector de entrada en los duelos del catálogo (sin él no hay dinero de duelos ni ranking de duelos).
+- [x] Selector de entrada en los duelos del catálogo (v236).
+
+## v236-saturn · Duelos con entrada y juego online listo (29-nov-2026)
+
+- [x] Aceptar el `sslmode=require` de Neon con verificación (pg 8).
+- [x] Selector de entrada en Juegos y regla antes de jugar.
+- [x] Entrada por partida (corrige la ruleta con entrada elegida).
+- [ ] Lo que depende del propietario: ver `docs/PENDIENTES.md`.

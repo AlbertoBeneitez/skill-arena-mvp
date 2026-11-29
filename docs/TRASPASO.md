@@ -18,6 +18,8 @@ Para retomar el simulador en una máquina nueva: crear la base `skill_arena_sim`
 
 ## Para la beta con 5 amigos (revisión del 29-nov)
 
+La lista viva con los pasos exactos está en [PENDIENTES.md](PENDIENTES.md); el punto 1 de abajo (SSL) quedó resuelto en v236.
+
 1. **Juego online en Vercel:** hoy no hay duelos ni partidas de grupo entre personas: falta
    `ALLOW_PERSISTED_MATCH_TRAINING=1` y `lib/server/publicMatchHttp.ts` exige `sslmode=verify-full`, que el enlace de
    Neon no trae. Arreglarlo en código sin bajar la seguridad, probar con bots en local y que el propietario ponga la

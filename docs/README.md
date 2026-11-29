@@ -12,6 +12,7 @@ estos índices dejan de cuadrar.
 | [STATE.md](STATE.md) | Estado actual en una página: catálogo, infraestructura, decisiones |
 | [TRASPASO.md](TRASPASO.md) | Dónde se quedó el trabajo y qué falta, para retomar |
 | [PRODUCT_BACKLOG.md](PRODUCT_BACKLOG.md) | Lista de tareas hechas y pendientes |
+| [PENDIENTES.md](PENDIENTES.md) | Lo que necesita al propietario (variables, Google, decisiones), con los pasos |
 | `../AGENTS.md`, `../CLAUDE.md` | Normas permanentes para quien trabaja en el código (incluidas las del propietario) |
 | `../DESIGN.md` | Sistema de diseño (tipografías, colores, componentes) |
 

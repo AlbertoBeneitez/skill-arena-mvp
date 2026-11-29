@@ -35,6 +35,7 @@ import AvatarPicker from "./app/AvatarPicker";
 import { WelcomeBackScreen, WelcomeScreen } from "./app/WelcomeScreens";
 import { AppHeader, TabBar } from "./app/AppChrome";
 import ProfileScreen from "./app/ProfileScreen";
+import EntryPicker from "./app/EntryPicker";
 import { setNextPairing } from "@/lib/verified/attemptTransport";
 import { flushAnalytics, setAnalyticsEnabled, track } from "@/lib/analytics";
 import { gameTone, haptic, setGameSoundEnabled, startGameMusic, stopGameMusic } from "@/lib/gameFeedback";
@@ -287,6 +288,8 @@ export default function DemoApp() {
   const [selectedGame, setSelectedGame] = useState<GameMeta>(GAMES[0]);
   const resultPointerReadyRef = useRef(false);
   const [selectedStake, setSelectedStake] = useState<number>(0);
+  /** v236: the entry of the match being played (0 for a game never played for money, whatever is selected). */
+  const [matchStake, setMatchStake] = useState<number>(0);
   const [selectedMode, setSelectedMode] = useState<MatchMode>("create");
   const [ghostEnabled, setGhostEnabled] = useState(true);
   const [activeGame, setActiveGame] = useState(false);
@@ -810,12 +813,12 @@ export default function DemoApp() {
     const entryWasCharged = matchScope !== "group";
     if (matchScope === "group" && activeGame && !result) settleGroupScore(groupForfeit());
 
-    if (selectedStake > 0 && !result && entryWasCharged && !activeGame) {
-      setBalance((value) => Number((value + selectedStake).toFixed(2)));
+    if (matchStake > 0 && !result && entryWasCharged && !activeGame) {
+      setBalance((value) => Number((value + matchStake).toFixed(2)));
       setMovements((items) => [
         {
           label: `${selectedGame.name} · cancelación local`,
-          amount: selectedStake,
+          amount: matchStake,
           key: "move.refund" as const,
           gameId: selectedGame.id,
         },
@@ -824,6 +827,7 @@ export default function DemoApp() {
     }
 
     if(!result&&activeGame){setLosses(value=>value+1);setStreak(0);}
+    if (matchStake > 0) syncServerBalance(); // v236: leaving a duel with entry: the server's balance is the truth
     matchStartLockRef.current = false;
     setStartingGameId(null);
     setActiveGame(false);
@@ -837,7 +841,7 @@ export default function DemoApp() {
 
   function requestExitGame() {
     if (activeGame || countdown !== null) {
-      if (selectedStake === 0) {
+      if (matchStake === 0) {
         leaveGameNow();
       } else {
         setExitConfirmOpen(true);
@@ -1092,6 +1096,7 @@ export default function DemoApp() {
       setMatchStartError(t("home.localOnly"));return;
     }
     setMatchStartError("");
+    setMatchStake(stake);
 
     matchStartLockRef.current = true;
     setStartingGameId(game.id);
@@ -1207,7 +1212,7 @@ export default function DemoApp() {
         ? (lowerScoreWins(selectedGame) ? gameResult.score < matchTargetScore : gameResult.score > matchTargetScore)
           // v174: an equal score is decided by time (faster wins), as in the standings; older competitions: no victory.
           || (gameResult.score === matchTargetScore && matchTargetTime !== null && gameResult.timeMs < matchTargetTime)
-        : selectedStake === 0
+        : matchStake === 0
           ? leagueDuel ? beatLeagueRival : gameResult.won
           : replyAttempt
             ? beatTarget
@@ -1216,7 +1221,7 @@ export default function DemoApp() {
     if (gameResult.verified !== false && !gameResult.forfeited && Number.isFinite(gameResult.score)) {
       setBestScores((best) => (isBetterScore(selectedGame, gameResult.score, best[bestScoreKey(selectedGame)]) ? { ...best, [bestScoreKey(selectedGame)]: gameResult.score } : best));
     }
-    const leagueResolved = leagueDuel && (selectedStake === 0 || replyAttempt);
+    const leagueResolved = leagueDuel && (matchStake === 0 || replyAttempt);
     if (leagueResolved && gameResult.serverMatch?.reason !== "exact-tie") settleLeague(didWin, gameResult.score);
     // v218: every other match won in this game (public, group, a league duel still waiting) also counts for its tier.
     else if (didWin && gameResult.serverMatch?.reason !== "exact-tie") {
@@ -1226,7 +1231,7 @@ export default function DemoApp() {
     setAttemptSummary(resolvedResult);
     if(gameResult.serverMatch?.reason==="exact-tie"){
       setResult(resolvedResult);
-      if(selectedStake>0)setBalance(value=>Number((value+selectedStake).toFixed(2)));
+      if(matchStake>0)setBalance(value=>Number((value+matchStake).toFixed(2)));
       syncServerBalance();
       return;
     }
@@ -1252,10 +1257,10 @@ export default function DemoApp() {
       settleGroupScore(valid ? gameResult.score : groupForfeit(), valid ? gameResult.timeMs : undefined);
       return;
     }
-    if (selectedStake === 0) return;
+    if (matchStake === 0) return;
 
-    const prize = prizeForStake(selectedStake);
-    const delta = didWin ? prize - selectedStake : -selectedStake;
+    const prize = prizeForStake(matchStake);
+    const delta = didWin ? prize - matchStake : -matchStake;
 
     if (didWin && prize > 0) {
       setBalance((value) => Number((value + prize).toFixed(2)));
@@ -1704,7 +1709,7 @@ export default function DemoApp() {
       return { name: t("result.rivalOnline"), score: sm.opponentScore ?? null, status: sm.opponentScore === undefined ? "none" : "final" };
     }
     if (leagueOutcome) return { name: leagueOutcome.rival.name, avatar: leagueOutcome.rival.avatar, score: leagueOutcome.rival.target, status: "final" };
-    if (selectedStake > 0 && matchScope === "duel" && selectedMode === "create") return { name: selectedGame.rivalName, avatar: selectedGame.rivalAvatar, score: null, status: "pending" };
+    if (matchStake > 0 && matchScope === "duel" && selectedMode === "create") return { name: selectedGame.rivalName, avatar: selectedGame.rivalAvatar, score: null, status: "pending" };
     if (matchTargetScore < 1_000_000_000 && (matchScope === "group" || selectedMode === "existing" || selectedMode === "waiting")) {
       return { name: matchScope === "group" ? t("result.groupTarget") : selectedGame.rivalName, avatar: matchScope === "group" ? undefined : selectedGame.rivalAvatar, score: matchTargetScore, status: "final" };
     }
@@ -1732,6 +1737,7 @@ export default function DemoApp() {
             <div className="homePlayHeading gxHomeBar">
               <button type="button" className="gxStudioTab gxHomeBtn gxHomeBtnMoney" onClick={openStudio}><UiIcon name="coins" size={19} className="gxStudioCoin" /><span className="gxBtnLabel">{t("studio.title")}</span></button>
             </div>
+            {serverMode === true && <EntryPicker value={selectedStake as Stake} balance={balance} onChange={setSelectedStake} />}
 
 
             {matchStartError && <p role="status">{matchStartError}</p>}
@@ -1786,8 +1792,8 @@ export default function DemoApp() {
                 <small>
                   {matchScope === "group" && groupComp
                     ? t(groupComp.config.format === "tournament" ? "group.roundN" : "group.matchdayN", { n: groupComp.matches.reduce((r, m) => Math.max(r, m.round), 1) })
-                    : selectedStake > 0
-                      ? t("game.duel", { n: selectedStake })
+                    : matchStake > 0
+                      ? t("game.duel", { n: matchStake })
                       // v235: a free match against a real rival is a duel, not training; Offline, the rival is simulated.
                       : soloMatchRef.current ? t("game.duelSimulated") : serverMode ? t("game.duelFree") : t("game.training")}
                 </small>
@@ -1811,7 +1817,7 @@ export default function DemoApp() {
               <GameLoader
                 game={selectedGame}
                 active={activeGame}
-                stake={selectedStake}
+                stake={matchStake}
                 ghostEnabled={!serverMode && selectedMode === "existing" && ghostEnabled}
                 instanceKey={gameKey}
                 targetScore={matchTargetScore}
@@ -1900,7 +1906,7 @@ export default function DemoApp() {
                   </>
                 ) : (
                   <>
-                    <GameResultSummary result={attemptSummary ?? result} gameName={gameName(selectedGame)} resultMetric={selectedGame.resultMetric} waitingForRival={result.serverMatch ? result.serverMatch.status === "waiting" : selectedStake > 0 && matchScope === "duel" && selectedMode === "create"} />
+                    <GameResultSummary result={attemptSummary ?? result} gameName={gameName(selectedGame)} resultMetric={selectedGame.resultMetric} waitingForRival={result.serverMatch ? result.serverMatch.status === "waiting" : matchStake > 0 && matchScope === "duel" && selectedMode === "create"} />
                     {leagueOutcome && <LeagueResult outcome={leagueOutcome} />}
                   </>
                 )}

@@ -57,6 +57,9 @@ const es = {
   "welcome.soon": "{provider}, próximamente",
   "welcome.login": "Iniciar sesión",
   "welcome.loginAria": "Iniciar sesión local",
+  "home.entryLabel": "Entrada",
+  "home.entryFree": "Gratis",
+  "home.entryRule": "Gana el duelo y cobras {prize}; en empate exacto recuperas la entrada. Saldo ficticio.",
   "welcome.noAccount": "Entrar sin cuenta",
   "welcome.noAccountAria": "Entrar sin cuenta: tu perfil se queda en este móvil y no podrás jugar con amigos",
   "game.duelFree": "DUELO · SIN ENTRADA",
@@ -98,7 +101,7 @@ const es = {
   "catalog.aria": "Catálogo de juegos",
   "catalog.play": "Jugar a {game}",
   "catalog.entering": "ENTRANDO…",
-  "catalog.playStake": "{game} · {n} FICHAS",
+  "catalog.playStake": "{game} · {n} ₡",
   "catalog.ghost": "Mostrar u ocultar fantasma",
   "catalog.rivalWaiting": "Hay un rival esperando",
   "catalog.noRivalWaiting": "Ninguna partida esperando",
@@ -108,7 +111,7 @@ const es = {
 
   // ---------- game screen ----------
   "game.training": "ENTRENAMIENTO",
-  "game.duel": "{n} FICHAS · 1 VS 1",
+  "game.duel": "DUELO · {n} ₡",
   "game.startsIn": "Empieza en {n}",
   "game.go": "¡YA!",
   "game.goAria": "¡Ya!",

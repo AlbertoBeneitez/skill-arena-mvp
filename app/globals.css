@@ -4317,3 +4317,14 @@ details.gxFold > summary .gxFoldIcon { flex: none; transition: rotate .2s ease; 
 details.gxFold[open] > summary .gxFoldIcon { rotate: 180deg; }
 details.gxFold:not([open]) { padding-bottom: 14px; }
 @media (prefers-reduced-motion: reduce) { details.gxFold > summary .gxFoldIcon { transition: none; } }
+
+/* v236 · Entry of the catalogue duels: one row of chips under «Enviar juego», mint for the chosen one, and the rule in
+   one line when there is an entry. */
+.gxEntry { margin: 2px 16px 10px; }
+.gxEntryRow { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; justify-content: center; }
+.gxEntryLabel { margin-inline-end: 4px; color: #9c9ea6; font: 600 13px/1 var(--gx-ui); }
+.gxEntryRow button { flex: none; min-height: 36px; min-width: 0; padding: 0 10px; border-radius: 999px; border: 1px solid rgba(232, 240, 251, .12); background: #131315; color: #eceef2; font: 700 14px/1 var(--gx-ui); font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; }
+.gxEntryRow button[aria-checked="true"] { background: rgba(143, 226, 216, .14); color: #dff8f4; border-color: rgba(143, 226, 216, .55); }
+.gxEntryRow button:disabled { opacity: .38; }
+.gxEntryRow button:focus-visible { outline: 2px solid #8fe2d8; outline-offset: 2px; }
+.gxEntryRule { margin: 8px 0 0; text-align: center; color: #9c9ea6; font: 500 12.5px/1.35 var(--gx-ui); }

@@ -1,3 +1,4 @@
+import { secureDatabaseUrl } from "./databaseUrl";
 import { randomBytes } from "node:crypto";
 import type { NextRequest } from "next/server";
 import { sha256 } from "./matchIntegrity";
@@ -23,14 +24,7 @@ export function requireLegacyStatelessTraining() {
 export function getPublicMatchService() {
   if (!persistentMatchesRequested() || !process.env.DATABASE_URL)
     throw new PublicAttemptError("MATCH_STORAGE_UNAVAILABLE", 503);
-  const u = new URL(process.env.DATABASE_URL),
-    local = ["localhost", "127.0.0.1", "[::1]"].includes(u.hostname);
-  if (
-    !["postgres:", "postgresql:"].includes(u.protocol) ||
-    (local
-      ? process.env.VERCEL === "1"
-      : u.searchParams.get("sslmode") !== "verify-full")
-  )
+  if (!secureDatabaseUrl(process.env.DATABASE_URL))
     throw new PublicAttemptError("MATCH_STORAGE_UNAVAILABLE", 503);
   return new PublicMatchService(
     new PostgresPublicAttemptRepository(getProductionPostgresPool()),

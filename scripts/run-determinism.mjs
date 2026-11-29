@@ -13,6 +13,7 @@ if (process.argv[2] === "repository") {
   await import("../.det-test/scripts/verify-play-counts.js");
   await import("../.det-test/scripts/verify-accounts.js");
   await import("../.det-test/scripts/verify-migrations.js");
+  await import("../.det-test/scripts/verify-database-url.js");
   await import("../.det-test/scripts/verify-groups.js");
   await import("../.det-test/scripts/verify-duel-money.js");
   await import("../.det-test/scripts/verify-events.js");

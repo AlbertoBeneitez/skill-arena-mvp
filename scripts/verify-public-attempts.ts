@@ -87,8 +87,9 @@ try {
         e instanceof PublicAttemptError &&
         e.code === "MATCH_STORAGE_UNAVAILABLE",
     );
+    // Remote databases need a verified TLS mode; sslmode=require is verified by pg 8 (v236, Neon).
     process.env.DATABASE_URL =
-      "postgres://fixture@db.invalid/fixture?sslmode=require";
+      "postgres://fixture@db.invalid/fixture?sslmode=disable";
     assert.throws(
       () => getPublicMatchService(),
       (e) =>
